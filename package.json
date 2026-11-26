@@ -1,17 +1,9 @@
 {
 	"name" : "@oktarintentakel/jig",
-	"version" : "1.1.0",
-	"author" : "Sebastian Schlapkohl",
 	"description" : "A \"foundationish\" grid solution for SCSS and Stylus with native CSS grid and sane defaults and helpers for responsive websites.",
+	"author" : "Sebastian Schlapkohl",
+	"version" : "2.0.0",
 	"license" : "MIT",
-	"repository" : {
-		"type" : "git",
-		"url" : "git+https://github.com/OktarinTentakel/jig.git"
-	},
-	"publishConfig": {
-		"registry": "https://npm.pkg.github.com"
-	},
-	"private" : false,
 	"keywords" : [
 		"standard grid",
 		"css grid",
@@ -21,36 +13,57 @@
 		"scss",
 		"stylus"
 	],
-
+	"repository" : {
+		"type" : "git",
+		"url" : "git+https://github.com/OktarinTentakel/jig.git"
+	},
+	"private" : false,
 	"type" : "module",
+
+	"files" : [
+		"source",
+		"license.md",
+		"readme.md"
+	],
+	"exports" : {
+		"." : {
+			"sass" : "./source/scss/jig/_index.scss",
+			"stylus" : "./source/stylus/jig/index.styl"
+		},
+		"./scss" : "./source/scss/jig/_index.scss",
+		"./scss-legacy" : "./source/scss-legacy/jig/_index.scss",
+		"./stylus" : "./source/stylus/jig/index.styl",
+		"./stylus-plugin" : "./source/stylus/plugin.cjs",
+		"./package.json" : "./package.json",
+		"./*" : "./*"
+	},
 	"directories" : {
 		"docs" : "./docs/documentation",
 		"examples" : "./docs/examples"
 	},
-
-	"scripts" : {
-		"build": "yarn install; gulp --color build",
-		"documentation": "yarn install; gulp --color documentation",
-		"examples": "yarn install; gulp --color examples"
+	"publishConfig" : {
+		"registry" : "https://npm.pkg.github.com"
 	},
 
+	"scripts" : {
+		"start" : "node tasks.js --task=start",
+		"build" : "node tasks.js --task=build",
+		"docs" : "node tasks.js --task=docs",
+		"test" : "node --test \"test/**/*.test.js\""
+	},
+
+	"__comment_on_devDependencies" : "@client/normalize.css is client code of the demo only, a library dependency would install it for every consumer",
 	"devDependencies" : {
-		"@csstools/normalize.css" : "^12.1.1",
-		"del": "^8.0.1",
-		"fancy-log": "^2.0.0",
-		"gulp" : "^5.0.1",
-		"gulp-connect" : "^5.7.0",
-		"gulp-rename": "^2.0.0",
-		"gulp-sass" : "^5.1.0",
-		"gulp-shell" : "^0.8.0",
-		"gulp-sourcemaps" : "^3.0.0",
-		"gulp-stylus" : "^3.0.1",
-		"jsdoc" : "^4.0.5",
-		"node-sass" : "~9.0.0",
-		"sass" : "~1.97.3",
-		"serve-static" : "^2.2.1",
+		"@client/normalize.css" : "npm:@csstools/normalize.css@12.1.1",
+		"browser-sync" : "~3.0.4",
+		"del" : "~9.0.1",
+		"jsdoc" : "~4.0.5",
+		"outdent" : "~0.8.0",
+		"sass" : "~1.108.2",
 		"stylus" : "~0.64.0",
-		"taffydb" : "^2.7.3",
-		"yargs" : "^18.0.0"
+		"taffydb" : "~2.7.3",
+		"tasuku" : "~2.3.0",
+		"watcher" : "~2.3.1",
+		"yargs" : "~18.2.0"
 	}
 }

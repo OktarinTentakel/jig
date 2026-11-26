@@ -7,13 +7,16 @@ services:
       image: oktarintentakel/jig
       volumes:
          - .:/project
-      ports:
-         - 443:443
-         - 3000:3000
-         - 3001:3001
       working_dir: /project
+      # the host port is configurable, in case another stack already holds 443 (`make start PORT=8443`)
+      ports:
+         - ${PORT:-443}:443
       environment:
          - TERM=xterm-256color
          - LANG=C.UTF-8
          - NODE_ENV=development
-      command: bash -c "yarn run examples"
+         - HOST=0.0.0.0
+         - PORT=443
+         - PUBLIC_PORT=${PORT:-443}
+         - PROTOCOL=https
+      command: bash -c "yarn run start --host=$${HOST} --port=$${PORT} --public-port=$${PUBLIC_PORT} --protocol=$${PROTOCOL}"
