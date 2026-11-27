@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: vars.scss</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: vars.scss</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>//
+// ~VARS~
+//
+// jig's responsive values as CSS vars: `define-vars()` sets them once per breakpoint, usually on :root, and the
+// `*-var()` helpers (gutter-var, content-padding-var, spacing-var) read them. A var follows the breakpoints on its own
+// and can be overridden per component or at runtime, no media query needed where it is used.
+//
+// The rule of thumb: a value that should follow the breakpoint is a `*-var()`, a real number for maths, conditions or
+// media queries is a `*-value()` with an explicit breakpoint.
+//
+
+
+
+///
+/// @namespace Vars
+///
+
+
+
+//###[ IMPORTS ]########################################################################################################
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
+
+@use 'globals' as *;
+@use 'breakpoints';
+
+
+
+//###[ REFERENCES ]#####################################################################################################
+
+///
+/// @namespace Vars:var-reference
+///
+
+///
+/// Builds a reference to one of jig's CSS vars, with a fallback for pages without `define-vars()`, and wrapped in
+/// calc() if there is a factor, since preprocessors cannot multiply a var().
+///
+/// The building block of gutter-var, content-padding-var and spacing-var, rarely needed directly.
+///
+/// @memberof Vars:var-reference
+/// @function
+/// @name var-reference
+/// @alias var-reference
+///
+/// @param {String} $name - the var name without the "--jig-" prefix
+/// @param {?*} $fallback - the value to use while the var is not defined, none if null
+/// @param {?Number} [$factor=null] - multiplies the value, if set
+/// @returns {String} the var() reference, or a calc() around it
+///
+/// @see define-vars
+///
+/// @example
+/// var-reference('gutter-horizontal', 20px)
+/// => var(--jig-gutter-horizontal, 20px)
+/// var-reference('gutter-horizontal', 20px, -1)
+/// => calc(var(--jig-gutter-horizontal, 20px) * -1)
+///
+@function var-reference($name, $fallback, $factor:null){
+	$reference: 'var(--jig-#{$name})';
+
+	@if $fallback != null {
+		$reference: 'var(--jig-#{$name}, #{$fallback})';
+	}
+
+	@if $factor != null {
+		$reference: 'calc(#{$reference} * #{$factor})';
+	}
+
+	@return string.unquote($reference);
+}
+
+
+
+///
+/// @namespace Vars:first-breakpoint-value
+///
+
+///
+/// Returns the value of a responsive setting at the first breakpoint, which is what the `*-var()` helpers use as
+/// fallback, since it is also what applies before any media query.
+///
+/// @memberof Vars:first-breakpoint-value
+/// @function
+/// @name first-breakpoint-value
+/// @alias first-breakpoint-value
+///
+/// @param {*|Map} $value - a map of values per breakpoint, or a plain value
+/// @returns {*} the value at the first breakpoint
+///
+/// @example
+/// first-breakpoint-value(('small' : 20px, 'medium' : 30px))
+/// => 20px
+///
+@function first-breakpoint-value($value){
+	@return breakpoints.breakpoint-value($value, list.nth(map.keys($jig---breakpoint-config), 1));
+}
+
+
+
+//###[ DEFINITIONS ]####################################################################################################
+
+///
+/// @namespace Vars:define-vars
+///
+
+///
+/// Defines jig's responsive values as CSS vars on the current selector, per breakpoint: --jig-gutter-horizontal,
+/// --jig-gutter-vertical, --jig-content-padding and --jig-spacing-&lt;size> for every configured spacing size.
+///
+/// Include it once, usually on :root. With `'vars' : true` in the jig config, grid-container, content-holder and the
+/// spacing mixins read these instead of rendering media queries of their own. Override a var on any element to change
+/// it for everything inside.
+///
+/// @memberof Vars:define-vars
+/// @function
+/// @preprocessormixin
+/// @name define-vars
+/// @alias define-vars
+///
+/// @see var-reference
+///
+/// @example
+/// :root {
+///   \@include define-vars();
+/// }
+/// .sidebar {
+///   --jig-gutter-horizontal: 8px;
+/// }
+///
+@mixin define-vars(){
+	$gutters: map.get($jig---grid-config, 'gutters');
+	$properties: (
+		'--jig-gutter-horizontal' : map.get($gutters, 'horizontal'),
+		'--jig-gutter-vertical' : map.get($gutters, 'vertical'),
+		'--jig-content-padding' : map.get($jig---content-config, 'padding')
+	);
+
+	@each $size, $spacing in $jig---spacing-config {
+		$properties: map.merge($properties, ('--jig-spacing-#{$size}' : $spacing));
+	}
+
+	// unset values (e.g. no content padding) define nothing, the helpers fall back to their defaults then
+	$defined-properties: ();
+	@each $property, $value in $properties {
+		@if $value != null {
+			$defined-properties: map.merge($defined-properties, ($property : $value));
+		}
+	}
+
+	@include breakpoints.properties-for-breakpoints($defined-properties);
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li class="namespace-member"><a href="Breakpoints.html">Breakpoints</a></li><li class="namespace"><a href="Breakpoints_breakpoint.html">Breakpoints:breakpoint</a></li><li class="namespace"><a href="Breakpoints_breakpoint-value.html">Breakpoints:breakpoint-value</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-query.html">Breakpoints:build-breakpoint-query</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-range.html">Breakpoints:build-breakpoint-range</a></li><li class="namespace"><a href="Breakpoints_get-auto-breakpoint.html">Breakpoints:get-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_is-named-breakpoint.html">Breakpoints:is-named-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint.html">Breakpoints:overwrite-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-properties.html">Breakpoints:overwrite-breakpoint-for-properties</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-property.html">Breakpoints:overwrite-breakpoint-for-property</a></li><li class="namespace"><a href="Breakpoints_properties-for-breakpoints.html">Breakpoints:properties-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_property-for-breakpoints.html">Breakpoints:property-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_reset-auto-breakpoint.html">Breakpoints:reset-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_set-auto-breakpoint.html">Breakpoints:set-auto-breakpoint</a></li><li class="namespace-member"><a href="Content.html">Content</a></li><li class="namespace"><a href="Content_base-font-size-value.html">Content:base-font-size-value</a></li><li class="namespace"><a href="Content_content-holder.html">Content:content-holder</a></li><li class="namespace"><a href="Content_content-padding-value.html">Content:content-padding-value</a></li><li class="namespace"><a href="Content_content-padding-var.html">Content:content-padding-var</a></li><li class="namespace"><a href="Content_content-width-value.html">Content:content-width-value</a></li><li class="namespace-member"><a href="Grid.html">Grid</a></li><li class="namespace"><a href="Grid_grid-container.html">Grid:grid-container</a></li><li class="namespace"><a href="Grid_grid-item.html">Grid:grid-item</a></li><li class="namespace"><a href="Grid_grid-item-align.html">Grid:grid-item-align</a></li><li class="namespace"><a href="Grid_gutter-value.html">Grid:gutter-value</a></li><li class="namespace"><a href="Grid_gutter-var.html">Grid:gutter-var</a></li><li class="namespace-member"><a href="Spacing.html">Spacing</a></li><li class="namespace"><a href="Spacing_spacing-based-properties.html">Spacing:spacing-based-properties</a></li><li class="namespace"><a href="Spacing_spacing-based-property.html">Spacing:spacing-based-property</a></li><li class="namespace"><a href="Spacing_spacing-value.html">Spacing:spacing-value</a></li><li class="namespace"><a href="Spacing_spacing-var.html">Spacing:spacing-var</a></li><li class="namespace-member"><a href="Util.html">Util</a></li><li class="namespace"><a href="Util_if.html">Util:if</a></li><li class="namespace"><a href="Util_map-next.html">Util:map-next</a></li><li class="namespace"><a href="Util_str-join.html">Util:str-join</a></li><li class="namespace"><a href="Util_strip-unit.html">Util:strip-unit</a></li><li class="namespace"><a href="Util_to-em.html">Util:to-em</a></li><li class="namespace"><a href="Util_to-rem.html">Util:to-rem</a></li><li class="namespace-member"><a href="Vars.html">Vars</a></li><li class="namespace"><a href="Vars_define-vars.html">Vars:define-vars</a></li><li class="namespace"><a href="Vars_first-breakpoint-value.html">Vars:first-breakpoint-value</a></li><li class="namespace"><a href="Vars_var-reference.html">Vars:var-reference</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Nov 27 2026 22:57:02 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

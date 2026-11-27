@@ -1,0 +1,5 @@
+{
+	"name" : "preprocessor-mixin",
+	"description" : "JSDoc plugin adding the @preprocessormixin tag, which marks Sass and Stylus mixins.",
+	"main" : "index.js"
+}

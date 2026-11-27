@@ -13,7 +13,18 @@ jobs:
          - uses: actions/checkout@v4
          - uses: actions/setup-node@v4
            with:
-              node-version: 24.22.x
-         - run: yarn install --frozen-lockfile
-         - run: yarn test
-         - run: yarn build
+              node-version: 26.13.x
+         - run: npm ci
+         - run: npm test
+         - run: npm run build
+
+   # the hooks stop plain text locally; this only makes a leak that slipped past them loud, it cannot undo it
+   handoff:
+      runs-on: ubuntu-latest
+      permissions:
+         contents: read
+      steps:
+         - uses: actions/checkout@v4
+           with:
+              fetch-depth: 0
+         - run: .githooks/check-handoff-encryption HEAD

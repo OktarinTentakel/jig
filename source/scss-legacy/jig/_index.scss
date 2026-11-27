@@ -1,6 +1,15 @@
+//
+// ~JIG~
+//
+// Everything jig offers, configured through $JIG_CONFIG, defined before this import.
+//
+
+
+
 @import 'globals';
 @import 'util';
 @import 'breakpoints';
+@import 'vars';
 @import 'grid';
 @import 'content';
 @import 'spacing';

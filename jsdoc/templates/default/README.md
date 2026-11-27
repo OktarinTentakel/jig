@@ -1,4 +1,4 @@
-The default template for JSDoc 3 uses: [the Taffy Database library](http://taffydb.com/) and the [Underscore Template library](http://underscorejs.org/).
+The default template for JSDoc 3 uses: [salty](https://www.npmjs.com/package/@jsdoc/salty) (jsdoc's own database with the interface of the Taffy Database library) and the [Underscore Template library](http://underscorejs.org/).
 
 
 ## Generating Typeface Fonts

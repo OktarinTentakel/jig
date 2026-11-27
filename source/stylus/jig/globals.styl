@@ -1,5 +1,18 @@
+//
+// ~GLOBALS~
+//
+// Reads the jig config and fills every gap with a default. Each top-level key replaces its default as a whole: a
+// custom 'breakpoints' hash is the complete list of breakpoints, not an addition to the default ones.
+//
+
+
+
+//###[ CONFIG ]#########################################################################################################
+
+// all names work: $JIG_CONFIG reads nicely in a project's defines, $jig---config follows jig's internal naming,
+// and both also without the leading $
 $jig---config ?= null
-if !($jig---config is a 'object')
+if $jig---config == null
 	if jig---config is defined
 		$jig---config = jig---config
 	else if $JIG_CONFIG is defined
@@ -7,73 +20,89 @@ if !($jig---config is a 'object')
 	else if JIG_CONFIG is defined
 		$jig---config = JIG_CONFIG
 
-if !($jig---config is a 'object')
-	error('jig:globals | jig config is undefined or not a hash')
+// no config at all is fine, everything falls back to the defaults below
+if $jig---config == null
+	$jig---config = {}
+else if !($jig---config is a 'object')
+	error('jig:globals | jig config is not a map')
 
 
+
+//###[ DEFAULTS ]#######################################################################################################
+
+// `?=` lets a predefined variable win, the `if` fills in the default for a missing or null key
+// (`?=` alone would not do, a variable set to null counts as defined)
 
 $jig---breakpoint-config ?= $jig---config.breakpoints
-$jig---breakpoint-config ?= {
-	'small' : 0,
-	'medium' : 768px,
-	'large' : 1280px
-}
+if $jig---breakpoint-config == null
+	$jig---breakpoint-config = {
+		'small' : 0,
+		'medium' : 768px,
+		'large' : 1280px
+	}
 
-
+// "large" while the breakpoints have one, otherwise the largest breakpoint, since custom breakpoints replace the
+// default names as a whole
+$jig---print-breakpoint ?= $jig---config.print-breakpoint
+if $jig---print-breakpoint == null
+	if 'large' in $jig---breakpoint-config
+		$jig---print-breakpoint = 'large'
+	else
+		$jig---print-breakpoint = keys($jig---breakpoint-config)[-1]
+else if !(('' + $jig---print-breakpoint) in $jig---breakpoint-config)
+	error('jig:globals | unknown print breakpoint "' + $jig---print-breakpoint + '"')
 
 $jig---grid-config ?= $jig---config.grid
-$jig---grid-config ?= {
-	'columns' : 12,
-	'gutters' : {
-		'horizontal' : {
-			'small' : 20px,
-			'medium' : 30px,
-			'large' : 40px
-		},
-		'vertical' : 20px
+if $jig---grid-config == null
+	$jig---grid-config = {
+		'columns' : 12,
+		'gutters' : {
+			'horizontal' : {
+				'small' : 20px,
+				'medium' : 30px,
+				'large' : 40px
+			},
+			'vertical' : 20px
+		}
 	}
-}
-
-
 
 $jig---spacing-config ?= $jig---config.spacing
-$jig---spacing-config ?= {
-	'sm' : {
-		'small' : 1rem,
-		'medium' : 2rem,
-		'large' : 3rem
+if $jig---spacing-config == null
+	$jig---spacing-config = {
+		'sm' : {
+			'small' : 1rem,
+			'medium' : 2rem,
+			'large' : 3rem
+		},
+		'md' : {
+			'small' : 2rem,
+			'medium' : 3rem,
+			'large' : 5rem
+		},
+		'l' : {
+			'small' : 3rem,
+			'medium' : 5rem,
+			'large' : 8rem
+		}
 	}
-	'md' : {
-		'small' : 2rem,
-		'medium' : 3rem,
-		'large' : 5rem
-	},
-	'l' : {
-		'small' : 3rem,
-		'medium' : 5rem,
-		'large' : 8rem
-	}
-}
-
-
 
 $jig---content-config ?= $jig---config.content
-$jig---content-config ?= {
-	'padding' : {
-		'small' : 20px,
-		'medium' : 40px,
-		'large' : 80px
-	},
-	'max-width' : 1600px,
-	'base-font-size' : 16px
-}
-
-
+if $jig---content-config == null
+	$jig---content-config = {
+		'padding' : {
+			'small' : 20px,
+			'medium' : 40px,
+			'large' : 80px
+		},
+		'max-width' : 1600px,
+		'base-font-size' : 16px
+	}
 
 $jig---base-font-size ?= $jig---content-config.base-font-size
-$jig---base-font-size ?= 16px
+if $jig---base-font-size == null
+	$jig---base-font-size = 16px
 
-
-
-$jig---print-breakpoint ?= $jig---config.print-breakpoint
-$jig---print-breakpoint ?= 'large'
+// true makes jig's gutter, padding and spacing mixins use the CSS vars of `define-vars()`
+$jig---vars ?= $jig---config.vars
+if $jig---vars == null
+	$jig---vars = false

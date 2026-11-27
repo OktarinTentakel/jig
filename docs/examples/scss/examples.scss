@@ -25,7 +25,7 @@
 			background-position: center center;
 			filter: saturate(150%) brightness(38%);
 
-			@include attributes-for-breakpoints((
+			@include properties-for-breakpoints((
 				'background-color' : $GRID_CONTAINER_BACKGROUNDCOLOR,
 				'background-image' : $GRID_CONTAINER_BACKGROUNDIMAGE
 			));
@@ -232,7 +232,7 @@
 			> .grid {
 				@extend %example-grid;
 
-				@include spacing-based-attribute(padding-top, 'xxl');
+				@include spacing-based-property(padding-top, 'xxl');
 
 
 
@@ -407,7 +407,7 @@
 						@include grid-item(12);
 						order: 1;
 
-						@include spacing-based-attribute('height', 'xxl', 3.0);
+						@include spacing-based-property('height', 'xxl', 3.0);
 
 						&{
 							margin: gutter-value() * -1;
@@ -561,7 +561,7 @@
 
 						@include grid-item(12);
 
-						@include spacing-based-attributes((
+						@include spacing-based-properties((
 							'padding-top' : 'md',
 							'padding-bottom' : 'xl'
 						));

@@ -4,7 +4,7 @@
 		"encoding": "utf8",
 		"destination": "./docs/documentation/stylus/",
 		"recurse": true,
-		"readme" : "readme.md"
+		"readme" : "README.md"
 	},
 	"tags": {
 		"allowUnknownTags": true
@@ -14,7 +14,12 @@
 		"includePattern": ".+\\.styl$",
 		"excludePattern": "(^|\\/|\\\\)_"
 	},
-	"plugins": ["plugins/markdown", "plugins/commentsOnly", "jsdoc/plugins/escape-at"],
+	"plugins": [
+		"jsdoc/plugins/triple-slash",
+		"plugins/markdown",
+		"jsdoc/plugins/escape-at",
+		"jsdoc/plugins/preprocessor-mixin"
+	],
 	"markdown": {
 		"excludeTags": ["author", "classdesc", "param", "property", "returns", "see", "throws"]
 	},

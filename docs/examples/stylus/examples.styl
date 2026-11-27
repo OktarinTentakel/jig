@@ -17,7 +17,7 @@ $example-grid
 
 		background-size cover
 		background-position center center
-		attributes-for-breakpoints({
+		properties-for-breakpoints({
 			'background-color' : $GRID_CONTAINER_BACKGROUNDCOLOR,
 			'background-image' : $GRID_CONTAINER_BACKGROUNDIMAGE
 		})
@@ -191,7 +191,7 @@ $example-grid
 		> .grid
 			@extend $example-grid
 
-			spacing-based-attribute(padding-top, 'xxl')
+			spacing-based-property(padding-top, 'xxl')
 
 
 
@@ -342,7 +342,7 @@ $example-grid
 					grid-item(12)
 					order 1
 
-					spacing-based-attribute('height', 'xxl', 3.0)
+					spacing-based-property('height', 'xxl', 3.0)
 
 					margin gutter-value() * -1
 					margin-bottom 0
@@ -465,7 +465,7 @@ $example-grid
 					grid-item(12)
 					order 5
 
-					spacing-based-attributes({
+					spacing-based-properties({
 						'padding-top' : 'md',
 						'padding-bottom' : 'xl'
 					})

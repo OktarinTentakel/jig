@@ -70,7 +70,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="breakpoints.scss.html">breakpoints.scss</a>, <a href="breakpoints.scss.html#line337">line 337</a>
+        <a href="breakpoints.scss.html">breakpoints.scss</a>, <a href="breakpoints.scss.html#line676">line 676</a>
     </li></ul></dd>
     
 
@@ -106,16 +106,15 @@
 
     
 
-    <h4 class="name" id="overwrite-breakpoint"><span class="type-signature"></span>overwrite-breakpoint<span class="signature">()</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="overwrite-breakpoint"><span class="type-signature"></span><span class="mixin-badge">mixin</span> overwrite-breakpoint<span class="signature">()</span><span class="type-signature"></span></h4>
 
     
 
 
 
 <div class="description">
-    <p>Use this, if you need to overwrite something previously defined in (a) breakpoint(s).</p>
-<p>A use case might be, for example, to redefine something statically in an override situation, which has
-been defined responsively before.</p>
+    <p>Wraps its content in a media query that always matches (print included), so it wins over anything set per
+breakpoint before, by source order.</p>
 </div>
 
 
@@ -159,12 +158,19 @@ been defined responsively before.</p>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="breakpoints.scss.html">breakpoints.scss</a>, <a href="breakpoints.scss.html#line341">line 341</a>
+        <a href="breakpoints.scss.html">breakpoints.scss</a>, <a href="breakpoints.scss.html#line680">line 680</a>
     </li></ul></dd>
     
 
     
 
+    
+    <dt class="tag-see">See:</dt>
+    <dd class="tag-see">
+        <ul>
+            <li><a href="Breakpoints_overwrite-breakpoint-for-properties.html#overwrite-breakpoint-for-properties">overwrite-breakpoint-for-properties</a></li>
+        </ul>
+    </dd>
     
 
     
@@ -187,7 +193,7 @@ been defined responsively before.</p>
     <h5>Example</h5>
     
     <pre class="prettyprint"><code>@include overwrite-breakpoint(){
-  font-size: 12xp;
+  font-size: 12px;
   margin-top: 20px;
 }</code></pre>
 
@@ -209,13 +215,13 @@ been defined responsively before.</p>
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li class="namespace-member"><a href="Breakpoints.html">Breakpoints</a></li><li class="namespace"><a href="Breakpoints_attribute-for-breakpoints.html">Breakpoints:attribute-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_attributes-for-breakpoints.html">Breakpoints:attributes-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_breakpoint.html">Breakpoints:breakpoint</a></li><li class="namespace"><a href="Breakpoints_breakpoint-value.html">Breakpoints:breakpoint-value</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-query.html">Breakpoints:build-breakpoint-query</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-range.html">Breakpoints:build-breakpoint-range</a></li><li class="namespace"><a href="Breakpoints_get-auto-breakpoint.html">Breakpoints:get-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_is-named-breakpoint.html">Breakpoints:is-named-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint.html">Breakpoints:overwrite-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-attribute.html">Breakpoints:overwrite-breakpoint-for-attribute</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-attributes.html">Breakpoints:overwrite-breakpoint-for-attributes</a></li><li class="namespace"><a href="Breakpoints_reset-auto-breakpoint.html">Breakpoints:reset-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_set-auto-breakpoint.html">Breakpoints:set-auto-breakpoint</a></li><li class="namespace-member"><a href="Content.html">Content</a></li><li class="namespace"><a href="Content_base-font-size-value.html">Content:base-font-size-value</a></li><li class="namespace"><a href="Content_content-holder.html">Content:content-holder</a></li><li class="namespace"><a href="Content_content-padding-value.html">Content:content-padding-value</a></li><li class="namespace"><a href="Content_content-width-value.html">Content:content-width-value</a></li><li class="namespace-member"><a href="Grid.html">Grid</a></li><li class="namespace"><a href="Grid_grid-container.html">Grid:grid-container</a></li><li class="namespace"><a href="Grid_grid-item.html">Grid:grid-item</a></li><li class="namespace"><a href="Grid_grid-item-align.html">Grid:grid-item-align</a></li><li class="namespace"><a href="Grid_gutter-value.html">Grid:gutter-value</a></li><li class="namespace-member"><a href="Spacing.html">Spacing</a></li><li class="namespace"><a href="Spacing_spacing-based-attribute.html">Spacing:spacing-based-attribute</a></li><li class="namespace"><a href="Spacing_spacing-based-attributes.html">Spacing:spacing-based-attributes</a></li><li class="namespace"><a href="Spacing_spacing-value.html">Spacing:spacing-value</a></li><li class="namespace-member"><a href="Util.html">Util</a></li><li class="namespace"><a href="Util_if.html">Util:if</a></li><li class="namespace"><a href="Util_map-next.html">Util:map-next</a></li><li class="namespace"><a href="Util_str-join.html">Util:str-join</a></li><li class="namespace"><a href="Util_strip-unit.html">Util:strip-unit</a></li><li class="namespace"><a href="Util_to-em.html">Util:to-em</a></li><li class="namespace"><a href="Util_to-rem.html">Util:to-rem</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li class="namespace-member"><a href="Breakpoints.html">Breakpoints</a></li><li class="namespace"><a href="Breakpoints_breakpoint.html">Breakpoints:breakpoint</a></li><li class="namespace"><a href="Breakpoints_breakpoint-value.html">Breakpoints:breakpoint-value</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-query.html">Breakpoints:build-breakpoint-query</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-range.html">Breakpoints:build-breakpoint-range</a></li><li class="namespace"><a href="Breakpoints_get-auto-breakpoint.html">Breakpoints:get-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_is-named-breakpoint.html">Breakpoints:is-named-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint.html">Breakpoints:overwrite-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-properties.html">Breakpoints:overwrite-breakpoint-for-properties</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-property.html">Breakpoints:overwrite-breakpoint-for-property</a></li><li class="namespace"><a href="Breakpoints_properties-for-breakpoints.html">Breakpoints:properties-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_property-for-breakpoints.html">Breakpoints:property-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_reset-auto-breakpoint.html">Breakpoints:reset-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_set-auto-breakpoint.html">Breakpoints:set-auto-breakpoint</a></li><li class="namespace-member"><a href="Content.html">Content</a></li><li class="namespace"><a href="Content_base-font-size-value.html">Content:base-font-size-value</a></li><li class="namespace"><a href="Content_content-holder.html">Content:content-holder</a></li><li class="namespace"><a href="Content_content-padding-value.html">Content:content-padding-value</a></li><li class="namespace"><a href="Content_content-padding-var.html">Content:content-padding-var</a></li><li class="namespace"><a href="Content_content-width-value.html">Content:content-width-value</a></li><li class="namespace-member"><a href="Grid.html">Grid</a></li><li class="namespace"><a href="Grid_grid-container.html">Grid:grid-container</a></li><li class="namespace"><a href="Grid_grid-item.html">Grid:grid-item</a></li><li class="namespace"><a href="Grid_grid-item-align.html">Grid:grid-item-align</a></li><li class="namespace"><a href="Grid_gutter-value.html">Grid:gutter-value</a></li><li class="namespace"><a href="Grid_gutter-var.html">Grid:gutter-var</a></li><li class="namespace-member"><a href="Spacing.html">Spacing</a></li><li class="namespace"><a href="Spacing_spacing-based-properties.html">Spacing:spacing-based-properties</a></li><li class="namespace"><a href="Spacing_spacing-based-property.html">Spacing:spacing-based-property</a></li><li class="namespace"><a href="Spacing_spacing-value.html">Spacing:spacing-value</a></li><li class="namespace"><a href="Spacing_spacing-var.html">Spacing:spacing-var</a></li><li class="namespace-member"><a href="Util.html">Util</a></li><li class="namespace"><a href="Util_if.html">Util:if</a></li><li class="namespace"><a href="Util_map-next.html">Util:map-next</a></li><li class="namespace"><a href="Util_str-join.html">Util:str-join</a></li><li class="namespace"><a href="Util_strip-unit.html">Util:strip-unit</a></li><li class="namespace"><a href="Util_to-em.html">Util:to-em</a></li><li class="namespace"><a href="Util_to-rem.html">Util:to-rem</a></li><li class="namespace-member"><a href="Vars.html">Vars</a></li><li class="namespace"><a href="Vars_define-vars.html">Vars:define-vars</a></li><li class="namespace"><a href="Vars_first-breakpoint-value.html">Vars:first-breakpoint-value</a></li><li class="namespace"><a href="Vars_var-reference.html">Vars:var-reference</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Jan 30 2026 20:35:51 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Nov 27 2026 22:57:02 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

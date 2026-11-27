@@ -8,6 +8,7 @@ var self = this;
     <?js } ?>
 
     <h4 class="name" id="<?js= id ?>"><?js= data.attribs + (kind === 'class' ? 'new ' : '') +
+    (data.isPreprocessorMixin ? '<span class="mixin-badge">mixin</span> ' : '') +
     name + (data.signature || '') ?></h4>
 
     <?js if (data.summary) { ?>

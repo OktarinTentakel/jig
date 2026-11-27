@@ -1,79 +1,105 @@
-/**
- * @namespace Grid
- */
+//
+// ~GRID~
+//
+// The classic column grid, built on native CSS grid: a container with the configured columns and gutters, items
+// placed by column spans and offsets, and the gutter values to align other things with the grid.
+//
 
 
 
-/**
- * @namespace Grid:grid-container
- */
+///
+/// @namespace Grid
+///
 
-/**
- * Renders the basic properties of a grid container, which is the bracket element for elements, which are
- * to be placed in a grid, thereby making the container, more or less, "the grid itself".
- *
- * The basic characteristic of this container is the pre-definition of usable grid columns, according to our config.
- *
- * @memberof Grid:grid-container
- * @function
- * @name grid-container
- * @alias grid-container
- *
- * @see grid-item
- *
- * @example
- * \@include grid-container();
- */
+
+
+//###[ CONTAINER ]######################################################################################################
+
+///
+/// @namespace Grid:grid-container
+///
+
+///
+/// Turns the element into a grid with the configured columns and gutters, the frame grid items are placed in.
+///
+/// Gutters per breakpoint render one media query per breakpoint, or, with `'vars' : true` in the jig config, a
+/// reference to the CSS vars of `define-vars()`.
+///
+/// @memberof Grid:grid-container
+/// @function
+/// @preprocessormixin
+/// @name grid-container
+/// @alias grid-container
+///
+/// @see grid-item
+/// @see define-vars
+///
+/// @example
+/// \@include grid-container();
+///
 @mixin grid-container(){
 	display: grid;
 	grid-auto-flow: row;
 	grid-template-columns: repeat(map-get($jig---grid-config, 'columns'), 1fr);
-	@include attributes-for-breakpoints((
-		'grid-column-gap' : map-get-deep($jig---grid-config, 'gutters', 'horizontal'),
-		'grid-row-gap' : map-get-deep($jig---grid-config, 'gutters', 'vertical')
-	));
+
+	// a direction without a gutter renders no gap, the same with and without vars
+	@if $jig---vars {
+		@if map-get-deep($jig---grid-config, 'gutters', 'horizontal') != null {
+			grid-column-gap: gutter-var('horizontal');
+		}
+
+		@if map-get-deep($jig---grid-config, 'gutters', 'vertical') != null {
+			grid-row-gap: gutter-var('vertical');
+		}
+	} @else {
+		@include properties-for-breakpoints((
+			'grid-column-gap' : map-get-deep($jig---grid-config, 'gutters', 'horizontal'),
+			'grid-row-gap' : map-get-deep($jig---grid-config, 'gutters', 'vertical')
+		));
+	}
 }
 
 
 
-/**
- * @namespace Grid:grid-item
- */
+//###[ ITEMS ]##########################################################################################################
 
-/**
- * Renders the basic properties of a grid item, which is an item inside a grid, being placed according to
- * pre-defined columns.
- *
- * The main purpose of this mixin is, to define the space, the item takes inside the grid. To do this, there are
- * several means of definition. Either just giving it a column-based width, aligning it at the end of other,
- * already existing items, or defining a specific area it should cover, by explicitly defining a start and end column
- * or a combination of both.
- *
- * Additionally, the item may also be defined to take up more than one row, adding the native grid capabilities to
- * our concepts.
- *
- * @memberof Grid:grid-item
- * @function
- * @name grid-item
- * @alias grid-item
- *
- * @param {?Number} [$span=null] - the width of the item in columns
- * @param {?Number} [$start=null] - the horizontal start offset of the item in columns, may be combined with end or span
- * @param {?Number} [$end=null] - the horizontal end offset of the item in columns, may be combined with start or span
- * @param {?Number} [$row-span=null] - the height of the item in rows
- * @param {?Number} [$row-start=null] - the vertical start offset of the item in rows, may be combined with row-end or row-span
- * @param {?Number} [$row-end=null] - the vertical end offset of the item in rows, may be combined with row-start or row-span
- *
- * @see grid-container
- * @see grid-item-align
- *
- * @example
- * \@include grid-item(12);
- * \@include grid-item(6, 6);
- * \@include grid-item(null, 2, 2);
- * \@include grid-item(6, null, null, 2);
- * \@include grid-item(6, null, null, null, 0, 5);
- */
+///
+/// @namespace Grid:grid-item
+///
+
+///
+/// Places the element in the grid: by a width in columns, by start and end columns, or by a start column and a width.
+/// The same goes for rows, which lets an item span several rows like any native grid item. Columns and rows are
+/// counted from 0, so `$start:0` is the first column.
+///
+/// Without a width or start, the item spans the full grid.
+///
+/// @memberof Grid:grid-item
+/// @function
+/// @preprocessormixin
+/// @name grid-item
+/// @alias grid-item
+///
+/// @param {?Number} [$span=null] - the width in columns
+/// @param {?Number} [$start=null] - the first column, combined with $end or $span
+/// @param {?Number} [$end=null] - the column to end before, used if there is no $span
+/// @param {?Number} [$row-span=null] - the height in rows
+/// @param {?Number} [$row-start=null] - the first row, combined with $row-end or $row-span
+/// @param {?Number} [$row-end=null] - the row to end before, used if there is no $row-span
+///
+/// @see grid-container
+/// @see grid-item-align
+///
+/// @example
+/// \@include grid-item(6);
+/// => six columns wide, wherever the grid puts it
+/// \@include grid-item(6, 6);
+/// => the right half of a 12 column grid
+/// \@include grid-item($start:2, $end:10);
+/// => columns 3 to 10
+/// \@include grid-item(4, $row-span:2);
+/// => four columns wide, two rows high
+///
 @mixin grid-item(
 	$span:null,
 	$start:null,
@@ -115,29 +141,32 @@
 
 
 
-/**
- * @namespace Grid:grid-item-align
- */
+///
+/// @namespace Grid:grid-item-align
+///
 
-/**
- * Renders properties of a grid item, to define the item's alignment inside the area defined for the item using
- * the grid-item mixin. The usage of this only make sense for grid items.
- *
- * @memberof Grid:grid-item-align
- * @function
- * @name grid-item-align
- * @alias grid-item-align
- *
- * @param {String} [$horizontal=null] - "left"/"start", "right"/"end", "middle"/"center" or "full"/"stretch"
- * @param {String} [$vertical=null] - "top"/"start", "bottom"/"end", "middle"/"center" or "full"/"stretch"
- *
- * @see grid-item
- *
- * @example
- * \@include grid-item-align('left');
- * \@include grid-item-align(center, center);
- * \@include grid-item-align(null, 'full');
- */
+///
+/// Aligns a grid item inside the area `grid-item` gave it. Accepts the native values (start, end, center, stretch)
+/// and the friendlier left/right/top/bottom, middle and full.
+///
+/// @memberof Grid:grid-item-align
+/// @function
+/// @preprocessormixin
+/// @name grid-item-align
+/// @alias grid-item-align
+///
+/// @param {?String} [$horizontal=null] - "left"/"start", "right"/"end", "middle"/"center" or "full"/"stretch"
+/// @param {?String} [$vertical=null] - "top"/"start", "bottom"/"end", "middle"/"center" or "full"/"stretch"
+///
+/// @see grid-item
+///
+/// @example
+/// \@include grid-item-align(left);
+/// => justify-self: start
+/// \@include grid-item-align(center, center);
+/// \@include grid-item-align($vertical:full);
+/// => align-self: stretch
+///
 @mixin grid-item-align($horizontal:null, $vertical:null){
 	@if $horizontal == 'left' {
 		$horizontal: 'start';
@@ -170,49 +199,96 @@
 
 
 
-/**
- * @namespace Grid:gutter-value
- */
+//###[ GUTTERS ]########################################################################################################
 
-/**
- * Returns the value of the defined distance between two columns/rows for a breakpoint.
- *
- * The main usage for this is, to define a property value based on the current gutter.
- * This is why the parameter order may seem flipped, but usually, you'd use this inside a breakpoint
- * using auto-breakpoint detection, primarily rather working with the value itself. For other cases:
- * Remember, that that you can simply use named parameters.
- *
- * @memberof Grid:gutter-value
- * @function
- * @name gutter-value
- * @alias gutter-value
- *
- * @param {String} [$direction='horizontal'] - either "horizontal" or "vertical", determines the gutter direction in the grid
- * @param {String} [$breakpoint='auto'] - a defined breakpoint name or "auto", to use the current breakpoint at the point of usage
- * @returns {Number} the determined gutter value with applied factor and/or addition
- * @throws error if no gutter value could be determined, based on given breakpoint and/or direction
- *
- * @example
- * \@include breakpoint(medium){
- *   padding-left: gutter-value() * 0.5;
- * }
- * margin-top: gutter-value($direction:'vertical', $breakpoint:'small');
- */
+///
+/// @namespace Grid:gutter-value
+///
+
+///
+/// Returns the gutter between two columns or rows at a breakpoint, as a number for maths, conditions and media
+/// queries. The breakpoint comes second, since inside a breakpoint block "auto" picks the right one anyway; name the
+/// parameters otherwise.
+///
+/// With `'vars' : true` in the jig config, "auto" makes no sense any more: `gutter-var()` follows the breakpoint on its
+/// own, so jig warns about it.
+///
+/// @memberof Grid:gutter-value
+/// @function
+/// @name gutter-value
+/// @alias gutter-value
+///
+/// @param {String} [$direction='horizontal'] - "horizontal" between columns, "vertical" between rows
+/// @param {String} [$breakpoint='auto'] - a breakpoint name, or "auto" for the current one
+/// @returns {Number} the gutter
+/// @throws error if there is no gutter for the direction and breakpoint
+///
+/// @see gutter-var
+///
+/// @example
+/// \@include breakpoint(medium){
+///   padding-left: gutter-value() * 0.5;
+/// }
+/// => padding-left: 15px
+/// margin-top: gutter-value($direction:'vertical', $breakpoint:'small');
+/// => margin-top: 20px
+///
 @function gutter-value($direction:'horizontal', $breakpoint:'auto'){
 	$gutter: map-get-deep($jig---grid-config, 'gutters', $direction);
 	$res: null;
 
-	@if $gutter != null {
-		@if type-of($gutter) == 'map' {
-			$res: breakpoint-value($gutter, $breakpoint);
-		} @else {
-			$res: $gutter;
-		}
+	@if $jig---vars and ($breakpoint == 'auto') {
+		@warn 'jig:gutter-value | "auto" with vars switched on, gutter-var() follows the breakpoint by itself';
+	}
+
+	@if type-of($gutter) == 'map' {
+		$res: breakpoint-value($gutter, $breakpoint);
+	} @else {
+		$res: $gutter;
 	}
 
 	@if $res == null {
-		@error 'jig:gutter-value | could not resolve gutter, check direction and/or breakpoint';
+		@error 'jig:gutter-value | no gutter for direction "#{$direction}" and breakpoint "#{$breakpoint}"';
 	}
 
 	@return $res;
+}
+
+
+
+///
+/// @namespace Grid:gutter-var
+///
+
+///
+/// Returns a reference to the gutter CSS var of `define-vars()`, which follows the breakpoints on its own and can be
+/// overridden per element. On pages without `define-vars()`, it falls back to the gutter of the first breakpoint.
+///
+/// @memberof Grid:gutter-var
+/// @function
+/// @name gutter-var
+/// @alias gutter-var
+///
+/// @param {String} [$direction='horizontal'] - "horizontal" between columns, "vertical" between rows
+/// @param {?Number} [$factor=null] - multiplies the gutter via calc(), if set
+/// @returns {String} the var() reference
+/// @throws error if there is no gutter for the direction
+///
+/// @see gutter-value
+/// @see define-vars
+///
+/// @example
+/// padding-left: gutter-var();
+/// => padding-left: var(--jig-gutter-horizontal, 20px)
+/// margin-inline: gutter-var($factor:-1);
+/// => margin-inline: calc(var(--jig-gutter-horizontal, 20px) * -1)
+///
+@function gutter-var($direction:'horizontal', $factor:null){
+	$gutter: map-get-deep($jig---grid-config, 'gutters', $direction);
+
+	@if $gutter == null {
+		@error 'jig:gutter-var | no gutter for direction "#{$direction}"';
+	}
+
+	@return var-reference('gutter-#{$direction}', first-breakpoint-value($gutter), $factor);
 }

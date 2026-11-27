@@ -1,9 +1,18 @@
+//
+// ~JIG~
+//
+// Everything jig offers, configured through $JIG_CONFIG: `@use 'jig' with ($JIG_CONFIG : $config);`
+//
+
+
+
 @forward 'globals' with (
 	$JIG_CONFIG: null !default,
 	$jig---config: null !default
 );
 @forward 'util';
 @forward 'breakpoints';
+@forward 'vars';
 @forward 'grid';
 @forward 'content';
 @forward 'spacing';

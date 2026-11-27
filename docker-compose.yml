@@ -1,5 +1,5 @@
 services:
-   jig:
+   dev:
       container_name: jig__dev
       build:
          context: .
@@ -8,15 +8,23 @@ services:
       volumes:
          - .:/project
       working_dir: /project
-      # the host port is configurable, in case another stack already holds 443 (`make start PORT=8443`)
+      # the host user, passed in by the Makefile, so files the dev server writes belong to whoever started it (on Linux
+      # hosts, root-owned output would block every later `make build`); root without make
+      user: ${HOST_UID:-0}:${HOST_GID:-0}
+      # the host port is configurable, in case another stack already holds 443 (`make start PORT=8443`); inside, the
+      # server listens on 8443, since only root may bind ports below 1024
       ports:
-         - ${PORT:-443}:443
+         - ${PORT:-443}:8443
       environment:
          - TERM=xterm-256color
          - LANG=C.UTF-8
          - NODE_ENV=development
+         # the host user has no home and no name in the container (the synth-shell prompt shows the name)
+         - HOME=/tmp
+         - USER=${USER:-jig}
          - HOST=0.0.0.0
-         - PORT=443
+         - PORT=8443
          - PUBLIC_PORT=${PORT:-443}
          - PROTOCOL=https
-      command: bash -c "yarn run start --host=$${HOST} --port=$${PORT} --public-port=$${PUBLIC_PORT} --protocol=$${PROTOCOL}"
+      # the start script reads HOST, PORT, PUBLIC_PORT and PROTOCOL from the environment above
+      command: npm run start

@@ -1,0 +1,5 @@
+{
+	"name" : "triple-slash",
+	"description" : "JSDoc plugin reading doc blocks written as runs of /// lines, the silent comments of SCSS and Stylus.",
+	"main" : "index.js"
+}

@@ -138,6 +138,23 @@ nav li.namespace {
 img {
 	max-width: 100%;
 }
+
+/* marks preprocessor mixins, see jsdoc/plugins/preprocessor-mixin */
+.mixin-badge {
+	display: inline-block;
+	vertical-align: middle;
+
+	padding: 0.1em 0.45em;
+	border-radius: 0.25em;
+
+	font-size: 60%;
+	font-weight: bold;
+	letter-spacing: 0.05em;
+	color: #fff;
+	text-transform: uppercase;
+
+	background-color: #4d4e53;
+}
 /* MOD END */
 
 

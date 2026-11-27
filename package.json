@@ -22,8 +22,8 @@
 
 	"files" : [
 		"source",
-		"license.md",
-		"readme.md"
+		"LICENSE.md",
+		"README.md"
 	],
 	"exports" : {
 		"." : {
@@ -45,23 +45,32 @@
 		"registry" : "https://npm.pkg.github.com"
 	},
 
+	"__comment_on_scripts" : "tasks.js logs through roarr, which writes only with ROARR_LOG set; arguments come from the environment, since `npm run start -- --x` would append them behind the pipe; start restarts itself when tasks.js changes, sources are rebuilt by tasks.js's own watcher",
 	"scripts" : {
-		"start" : "node tasks.js --task=start",
-		"build" : "node tasks.js --task=build",
-		"docs" : "node tasks.js --task=docs",
-		"test" : "node --test \"test/**/*.test.js\""
+		"start" : "bash -c 'set -o pipefail; ROARR_LOG=true node --watch-path=tasks.js --watch-preserve-output tasks.js --task=start --host=$HOST --port=$PORT --public-port=$PUBLIC_PORT --protocol=$PROTOCOL | roarr pretty-print'",
+		"build" : "bash -c 'set -o pipefail; ROARR_LOG=true node tasks.js --task=build | roarr pretty-print'",
+		"docs" : "bash -c 'set -o pipefail; ROARR_LOG=true node tasks.js --task=docs | roarr pretty-print'",
+		"test" : "ava"
+	},
+
+	"__comment_on_allowScripts" : "npm asks before running dependency install scripts; @parcel/watcher (optional, via sass) only compiles from source when no prebuilt binary fits, and Linux and macOS have them",
+	"allowScripts" : {
+		"@parcel/watcher" : false
 	},
 
 	"__comment_on_devDependencies" : "@client/normalize.css is client code of the demo only, a library dependency would install it for every consumer",
 	"devDependencies" : {
 		"@client/normalize.css" : "npm:@csstools/normalize.css@12.1.1",
+		"@jsdoc/salty" : "~0.2.12",
+		"@roarr/cli" : "~5.12.4",
+		"ava" : "~8.5.0",
 		"browser-sync" : "~3.0.4",
 		"del" : "~9.0.1",
 		"jsdoc" : "~4.0.5",
 		"outdent" : "~0.8.0",
+		"roarr" : "~7.21.7",
 		"sass" : "~1.108.2",
 		"stylus" : "~0.64.0",
-		"taffydb" : "~2.7.3",
 		"tasuku" : "~2.3.0",
 		"watcher" : "~2.3.1",
 		"yargs" : "~18.2.0"

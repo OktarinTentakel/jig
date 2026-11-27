@@ -1,0 +1,133 @@
+//
+// ~VARS~
+//
+// jig's responsive values as CSS vars: `define-vars()` sets them once per breakpoint, usually on :root, and the
+// `*-var()` helpers (gutter-var, content-padding-var, spacing-var) read them. A var follows the breakpoints on its own
+// and can be overridden per component or at runtime, no media query needed where it is used. Since a var needs no
+// "auto" breakpoint, it also sidesteps Stylus' evaluation order inside +breakpoint() blocks.
+//
+// The rule of thumb: a value that should follow the breakpoint is a `*-var()`, a real number for maths, conditions or
+// media queries is a `*-value()` with an explicit breakpoint.
+//
+
+
+
+///
+/// @namespace Vars
+///
+
+
+
+//###[ REFERENCES ]#####################################################################################################
+
+///
+/// @namespace Vars:var-reference
+///
+
+///
+/// Builds a reference to one of jig's CSS vars, with a fallback for pages without `define-vars()`, and wrapped in
+/// calc() if there is a factor, since preprocessors cannot multiply a var().
+///
+/// The building block of gutter-var, content-padding-var and spacing-var, rarely needed directly.
+///
+/// @memberof Vars:var-reference
+/// @function
+/// @name var-reference
+/// @alias var-reference
+///
+/// @param {String} $name - the var name without the "--jig-" prefix
+/// @param {?*} $fallback - the value to use while the var is not defined, none if null
+/// @param {?Number} [$factor=null] - multiplies the value, if set
+/// @returns {String} the var() reference, or a calc() around it
+///
+/// @see define-vars
+///
+/// @example
+/// var-reference('gutter-horizontal', 20px)
+/// => var(--jig-gutter-horizontal, 20px)
+/// var-reference('gutter-horizontal', 20px, -1)
+/// => calc(var(--jig-gutter-horizontal, 20px) * -1)
+///
+var-reference($name, $fallback, $factor=null)
+	$reference = 'var(--jig-' + $name + ')'
+
+	if $fallback != null
+		$reference = 'var(--jig-' + $name + ', ' + $fallback + ')'
+
+	if $factor != null
+		$reference = 'calc(' + $reference + ' * ' + $factor + ')'
+
+	return unquote($reference)
+
+
+
+///
+/// @namespace Vars:first-breakpoint-value
+///
+
+///
+/// Returns the value of a responsive setting at the first breakpoint, which is what the `*-var()` helpers use as
+/// fallback, since it is also what applies before any media query.
+///
+/// @memberof Vars:first-breakpoint-value
+/// @function
+/// @name first-breakpoint-value
+/// @alias first-breakpoint-value
+///
+/// @param {*|Hash} $value - a hash of values per breakpoint, or a plain value
+/// @returns {*} the value at the first breakpoint
+///
+/// @example
+/// first-breakpoint-value({'small' : 20px, 'medium' : 30px})
+/// => 20px
+///
+first-breakpoint-value($value)
+	return breakpoint-value($value, keys($jig---breakpoint-config)[0])
+
+
+
+//###[ DEFINITIONS ]####################################################################################################
+
+///
+/// @namespace Vars:define-vars
+///
+
+///
+/// Defines jig's responsive values as CSS vars on the current selector, per breakpoint: --jig-gutter-horizontal,
+/// --jig-gutter-vertical, --jig-content-padding and --jig-spacing-<size> for every configured spacing size.
+///
+/// Include it once, usually on :root. With `'vars' : true` in the jig config, grid-container, content-holder and the
+/// spacing mixins read these instead of rendering media queries of their own. Override a var on any element to change
+/// it for everything inside.
+///
+/// @memberof Vars:define-vars
+/// @function
+/// @preprocessormixin
+/// @name define-vars
+/// @alias define-vars
+///
+/// @see var-reference
+///
+/// @example
+/// :root
+///   define-vars()
+/// .sidebar
+///   --jig-gutter-horizontal 8px
+///
+define-vars()
+	$properties = {
+		'--jig-gutter-horizontal' : hash-get-deep($jig---grid-config, 'gutters', 'horizontal'),
+		'--jig-gutter-vertical' : hash-get-deep($jig---grid-config, 'gutters', 'vertical'),
+		'--jig-content-padding' : $jig---content-config.padding
+	}
+
+	for $size, $spacing in $jig---spacing-config
+		$properties['--jig-spacing-' + $size] = $spacing
+
+	// unset values (e.g. no content padding) define nothing, the helpers fall back to their defaults then
+	$defined-properties = {}
+	for $property, $value in $properties
+		if $value != null
+			$defined-properties[$property] = $value
+
+	properties-for-breakpoints($defined-properties)

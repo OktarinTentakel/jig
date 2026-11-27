@@ -1,5 +1,5 @@
 #
-# ~JIG MAKEFILE~
+# ~MAKEFILE~
 #
 # Every routine action is one target, everything runs in the Docker container,
 # so the host only needs Docker and Make. `make` alone lists all targets.
@@ -32,17 +32,22 @@ help: ## shows this help
 .DEFAULT_GOAL := help
 SHELL := /bin/sh
 
-SERVICE := jig
+SERVICE := dev
 
 # Compose v2 ships as a Docker plugin, older setups only have the standalone binary
 COMPOSE := $(shell \
 	if docker compose version >/dev/null 2>&1; then echo 'docker compose'; else echo 'docker-compose'; fi \
 )
 
-# build-type runs use the host user, so generated files belong to whoever called make (matters on Linux hosts);
-# HOME points somewhere writable, since that user has no home in the container
+# the container runs as the host user (see docker-compose.yml), so generated files belong to whoever called make,
+# which matters on Linux hosts; HOME points somewhere writable, since that user has no home in the container
+export HOST_UID := $(shell id -u)
+export HOST_GID := $(shell id -g)
 RUN := $(COMPOSE) run --rm
-RUN_AS_HOST_USER := $(RUN) -u "$$(id -u):$$(id -g)" -e HOME=/tmp
+RUN_AS_HOST_USER := $(RUN) -u "$(HOST_UID):$(HOST_GID)" -e HOME=/tmp
+
+# npm's own record of the installed tree, the marker for "dependencies installed" (see HELPERS)
+DEPENDENCIES := node_modules/.package-lock.json
 
 # colours only where the terminal supports them
 BOLD := $(shell tput bold 2>/dev/null)
@@ -55,50 +60,77 @@ RESET := $(shell tput sgr0 2>/dev/null)
 
 ###( ENVIRONMENT )######################################################################################################
 
+# one step after the other through $(MAKE), so the order also holds under `make -j`
+.PHONY: setup
+setup: ## prepares a dev environment from scratch: image, dependencies, test run
+	@$(MAKE) --no-print-directory check-host-tools
+	$(MAKE) --no-print-directory enable-hooks
+	$(MAKE) --no-print-directory create
+	$(MAKE) --no-print-directory install
+	$(MAKE) --no-print-directory run-tests
+	@if head -c 9 HANDOFF.md 2>/dev/null | grep -q 'GITCRYPT'; then \
+		printf '$(YELLOW)HANDOFF.md is locked, unlock it with git-crypt (see "Handoff" in AGENTS.md)$(RESET)\n'; \
+	fi
+	@printf '$(CYAN)$(BOLD)Ready:$(RESET) `make start` serves the demo, `make` lists every target.\n'
+
+.PHONY: teardown
+teardown: ## removes the dev environment: container, image and node_modules (make setup restores it)
+	$(COMPOSE) down --rmi local --remove-orphans
+	rm -rf node_modules
+
 .PHONY: create
 create: ## rebuilds the Docker image from scratch
 	$(COMPOSE) build --pull --no-cache
 
 .PHONY: install
-install: ## installs dependencies from the lock file
-	$(RUN_AS_HOST_USER) $(SERVICE) yarn install --frozen-lockfile
+install: ## installs dependencies exactly as the lock file says
+	$(RUN_AS_HOST_USER) $(SERVICE) npm ci
+	@touch $(DEPENDENCIES)
 
 .PHONY: upgrade
 upgrade: ## updates dependencies within their ranges and refreshes the lock file
-	$(RUN_AS_HOST_USER) $(SERVICE) yarn upgrade
+	$(RUN_AS_HOST_USER) $(SERVICE) npm update
 
 .PHONY: list-outdated
 list-outdated: ## lists dependencies with newer versions available
-	-$(RUN_AS_HOST_USER) $(SERVICE) yarn outdated
-
-.PHONY: clean
-clean: ## removes the container, the image and node_modules
-	$(COMPOSE) down --rmi local --remove-orphans
-	rm -rf node_modules
+	-$(RUN_AS_HOST_USER) $(SERVICE) npm outdated
 
 
 
 ###( DEVELOPMENT )######################################################################################################
 
 .PHONY: start
-start: node_modules/.yarn-integrity ## serves the demo with live rebuilds (PORT=8443 if 443 is taken)
+start: $(DEPENDENCIES) ## serves the demo with live rebuilds (PORT=8443 if 443 is taken)
 	$(COMPOSE) up
+
+.PHONY: start-detached
+start-detached: $(DEPENDENCIES) ## serves the demo in the background (see `make show-logs`, `make stop`)
+	$(COMPOSE) up --detach
+
+.PHONY: show-logs
+show-logs: ## follows the output of the dev container, e.g. rebuild errors (ctrl+c leaves it running)
+	$(COMPOSE) logs --follow
 
 .PHONY: stop
 stop: ## stops the dev container
-	$(COMPOSE) down
+	$(COMPOSE) stop
+
+# keeps the container and its settings, so a changed docker-compose.yml or PORT needs `make stop` and a new start
+.PHONY: restart
+restart: $(DEPENDENCIES) ## restarts the dev container, e.g. after a dependency update (tasks.js restarts itself)
+	$(COMPOSE) restart
 
 .PHONY: build
-build: node_modules/.yarn-integrity ## compiles all demo stylesheets
-	$(RUN_AS_HOST_USER) $(SERVICE) yarn run build
+build: $(DEPENDENCIES) ## compiles all demo stylesheets
+	$(RUN_AS_HOST_USER) $(SERVICE) npm run build
 
 .PHONY: build-docs
-build-docs: node_modules/.yarn-integrity ## renders the jsdoc references for all implementations
-	$(RUN_AS_HOST_USER) $(SERVICE) yarn run docs
+build-docs: $(DEPENDENCIES) ## renders the jsdoc references for all implementations
+	$(RUN_AS_HOST_USER) $(SERVICE) npm run docs
 
 .PHONY: run-tests
-run-tests: node_modules/.yarn-integrity ## runs the test suite against all implementations
-	$(RUN_AS_HOST_USER) $(SERVICE) yarn run test
+run-tests: $(DEPENDENCIES) ## runs the test suite against all implementations
+	$(RUN_AS_HOST_USER) $(SERVICE) npm test
 
 .PHONY: compile
 compile: build build-docs run-tests ## builds, documents and tests in one go, before every release
@@ -119,22 +151,35 @@ attach-shell: ## opens a shell in the running dev container (see `make start`)
 
 ###( REPOSITORY )#######################################################################################################
 
+# git never activates hooks from a clone on its own; these keep HANDOFF.md from being committed or pushed unencrypted
+.PHONY: enable-hooks
+enable-hooks: ## activates the repository's git hooks in .githooks (part of make setup)
+	git config core.hooksPath .githooks
+
 .PHONY: check-handoff
-check-handoff: ## verifies HANDOFF.md is encrypted in the repository (needs git-crypt on the host)
-	@command -v git-crypt >/dev/null 2>&1 || { echo 'git-crypt is missing, see "Handoff" in AGENTS.md'; exit 1; }
-	@git-crypt status HANDOFF.md
-	@if git cat-file -e HEAD:HANDOFF.md 2>/dev/null; then \
-		if git show HEAD:HANDOFF.md | head -c 9 | grep -q 'GITCRYPT'; then \
-			printf '$(CYAN)HANDOFF.md is encrypted in HEAD$(RESET)\n'; \
-		else \
-			printf '$(YELLOW)$(BOLD)HANDOFF.md is NOT encrypted in HEAD$(RESET)\n'; exit 1; \
-		fi; \
-	fi
+check-handoff: ## verifies HANDOFF.md is encrypted, staged and in every commit of the current branch
+	@git cat-file -e :HANDOFF.md 2>/dev/null \
+		|| { printf '$(YELLOW)$(BOLD)HANDOFF.md is not in the index (deleted or unstaged)$(RESET)\n'; exit 1; }
+	@.githooks/check-handoff-encryption --staged
+	@.githooks/check-handoff-encryption HEAD
+	@printf '$(CYAN)HANDOFF.md is encrypted, staged and in every commit of the current branch$(RESET)\n'
 
 
 
 ###( HELPERS )##########################################################################################################
 
-# yarn touches this file on every install, so it is older than package.json or yarn.lock exactly when those changed
-node_modules/.yarn-integrity: package.json yarn.lock
-	$(RUN_AS_HOST_USER) $(SERVICE) yarn install
+# fails early with a hint, instead of a less helpful error from deep inside a Docker build
+.PHONY: check-host-tools
+check-host-tools:
+	@command -v docker >/dev/null 2>&1 \
+		|| { echo 'Docker is missing, install Docker Desktop or Docker Engine first'; exit 1; }
+	@docker info >/dev/null 2>&1 || { echo 'Docker is installed but not running, start it first'; exit 1; }
+	@$(COMPOSE) version >/dev/null 2>&1 || { echo 'Docker Compose is missing, install the Compose plugin first'; exit 1; }
+
+# Marks the dependencies as installed. Targets that need them depend on this file, so Make installs first whenever
+# the file is missing or older than package.json or package-lock.json, and skips the install otherwise.
+# npm writes the file only when it installs something, so the recipe touches it as well: otherwise a package.json
+# change without a dependency change would leave it older for good, and every later run would install again.
+$(DEPENDENCIES): package.json package-lock.json
+	$(RUN_AS_HOST_USER) $(SERVICE) npm install
+	@touch $@

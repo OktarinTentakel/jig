@@ -26,126 +26,190 @@
     
     <section>
         <article>
-            <pre class="prettyprint source linenums"><code>/**
- * @namespace Spacing
- */
+            <pre class="prettyprint source linenums"><code>//
+// ~SPACING~
+//
+// Named spacing sizes with values per breakpoint, for the vertical rhythm and the distances on a page.
+//
 
 
 
-/**
- * @namespace Spacing:spacing-value
- */
+///
+/// @namespace Spacing
+///
 
-/**
- * Return a spacing value defined in the jig config, based on a breakpoint.
- *
- * @memberof Spacing:spacing-value
- * @function
- * @name spacing-value
- * @alias spacing-value
- *
- * @param {String} $size - on of the named sized defined in jig's spacing config (e.g. sm, l, xxl, ...)
- * @param {Literal|String} [$breakpoint='auto'] - either "auto" (to use the current breakpoint) or one of the defined named breakpoints
- * @returns {Number|null} the spacing value or null if nothing was found
- * @throws error if size is unknown
- *
- * @example
- * spacing-value(sm)
- *   => 12px
- * spacing-value(md, large)
- *   => 5rem
- */
+
+
+//###[ VALUES ]#########################################################################################################
+
+///
+/// @namespace Spacing:spacing-value
+///
+
+///
+/// Returns a spacing size at a breakpoint, as a number for maths, conditions and media queries.
+///
+/// "auto" inside a +breakpoint() block needs `set-auto-breakpoint` right before the block, or the jig Stylus plugin,
+/// see `breakpoint`. With `'vars' : true` in the jig config, "auto" makes no sense any more: `spacing-var()` follows
+/// the breakpoint on its own, so jig warns about it.
+///
+/// @memberof Spacing:spacing-value
+/// @function
+/// @name spacing-value
+/// @alias spacing-value
+///
+/// @param {String} $size - a spacing size from the jig config (e.g. sm, md, l)
+/// @param {String} [$breakpoint='auto'] - a breakpoint name, or "auto" for the current one
+/// @returns {?Number} the spacing, or null if no breakpoint up to the given one has a value
+/// @throws error if the size is unknown
+///
+/// @see spacing-var
+/// @see breakpoint
+///
+/// @example
+/// spacing-value(sm)
+/// => 1rem
+/// spacing-value(md, large)
+/// => 5rem
+///
 spacing-value($size, $breakpoint='auto')
+	$size = to-str($size)
 	$spacing = $jig---spacing-config[$size]
 
 	if $spacing == null
-		error('jig:spacing-value | unknown size "'+$size+'"')
+		error('jig:spacing-value | unknown size "' + $size + '"')
+
+	if $jig---vars and (to-str($breakpoint) == 'auto')
+		warn('jig:spacing-value | "auto" with vars switched on, spacing-var() follows the breakpoint by itself')
 
 	if type($spacing) == 'object'
-		return breakpoint-value($spacing, $breakpoint);
-	else
-		return $spacing
+		return breakpoint-value($spacing, $breakpoint)
+
+	return $spacing
 
 
 
-/**
- * @namespace Spacing:spacing-based-attributes
- */
+///
+/// @namespace Spacing:spacing-var
+///
 
-/**
- * Define (an) attribute(s) based on breakpoint-dependent spacing values.
- * This will render the given attributes with the corresponding spacing values for each defined breakpoint
- * in compiled media queries. Since this will result in many media queries being rendered, make sure before,
- * that there aren't many other media queries also needed to complete your definition. In that case, it might be
- * better and more performant to rather write the queries manually and get the spacing values via `[]` or
- * `spacing-value`.
- *
- * @memberof Spacing:spacing-based-attributes
- * @function
- * @name spacing-based-attributes
- * @alias spacing-based-attributes
- *
- * @param {Hash} $attributes - keys are attribute names, while values are spacing sizes
- * @param {Number} [$factor=null] - if a float factor is provided all values will be multiplied with this factor
- * @throws error if size is unknown
- *
- * @see spacing-based-attribute
- *
- * @example
- * spacing-based-attributes(
- *   {
- *     'padding-top' : 'sm',
- *     'padding-right' : 'md',
- *     'padding-bottom' : 'sm'
- *     'padding-left' : 'md'
- *     'margin-top' : 'l',
- *     'margin-bottom' : 'xl'
- *   },
- *   2.0
- * )
- */
-spacing-based-attributes($attributes, $factor=null)
-	$spacing-attributes = {}
-	for $attribute-name, $attribute-size in $attributes
-		$size-definition = $jig---spacing-config[$attribute-size]
+///
+/// Returns a reference to a spacing CSS var of `define-vars()`, which follows the breakpoints on its own and can be
+/// overridden per element. On pages without `define-vars()`, it falls back to the size at the first breakpoint.
+///
+/// @memberof Spacing:spacing-var
+/// @function
+/// @name spacing-var
+/// @alias spacing-var
+///
+/// @param {String} $size - a spacing size from the jig config (e.g. sm, md, l)
+/// @param {?Number} [$factor=null] - multiplies the spacing via calc(), if set
+/// @returns {String} the var() reference
+/// @throws error if the size is unknown
+///
+/// @see spacing-value
+/// @see define-vars
+///
+/// @example
+/// padding-top spacing-var(md)
+/// => padding-top: var(--jig-spacing-md, 2rem)
+/// margin-top spacing-var(md, 2)
+/// => margin-top: calc(var(--jig-spacing-md, 2rem) * 2)
+///
+spacing-var($size, $factor=null)
+	$size = to-str($size)
+	$spacing = $jig---spacing-config[$size]
 
-		if $size-definition == null
-			error('jig:spacing-based-attributes | unknown size "'+$size-definition+'"')
+	if $spacing == null
+		error('jig:spacing-var | unknown size "' + $size + '"')
 
-		$spacing-attributes[$attribute-name] = $size-definition
-
-	attributes-for-breakpoints($spacing-attributes, $factor)
+	return var-reference('spacing-' + $size, first-breakpoint-value($spacing), $factor)
 
 
 
-/**
- * @namespace Spacing:spacing-based-attribute
- */
+//###[ PROPERTIES ]#####################################################################################################
 
-/**
- * Define an attribute based on breakpoint-dependent spacing values.
- * Since this version does not optimize the usage of media queries, please make sure to only use this mixin,
- * if you'll definitely only have one attribute to be defined in multiple breakpoints.
- *
- * @memberof Spacing:spacing-based-attribute
- * @function
- * @name spacing-based-attribute
- * @alias spacing-based-attribute
- *
- * @param {String} $attribute - the name of the attribute you want to set
- * @param {String} $size - on of the named sized defined in jig's spacing config (sm, l, xxl, ...)
- * @param {Number} [$factor=null] - if a float factor is provided the value will be multiplied with this factor
- * @throws error if size is unknown
- *
- * @see spacing-based-attributes
- *
- * @example
- * spacing-based-attribute(margin-top, 'xl', 1.0)
- */
-spacing-based-attribute($attribute, $size, $factor=null)
-	$attributes = {}
-	$attributes[''+$attribute] = $size
-	spacing-based-attributes($attributes, $factor)
+///
+/// @namespace Spacing:spacing-based-properties
+///
+
+///
+/// Renders properties with spacing sizes, one media query per breakpoint, shared by all properties. With
+/// `'vars' : true` in the jig config, each property references its spacing CSS var instead, no media queries needed.
+///
+/// Every call renders its own media queries, so for many properties alongside other breakpoint changes, a
+/// hand-written breakpoint block with `spacing-value` keeps the CSS leaner.
+///
+/// @memberof Spacing:spacing-based-properties
+/// @function
+/// @preprocessormixin
+/// @name spacing-based-properties
+/// @alias spacing-based-properties
+///
+/// @param {Hash} $properties - property names with a spacing size each
+/// @param {?Number} [$factor=null] - multiplies every value, if set
+/// @throws error if a size is unknown
+///
+/// @see spacing-based-property
+///
+/// @example
+/// spacing-based-properties(
+///   {
+///     'padding-top' : 'sm',
+///     'padding-bottom' : 'sm',
+///     'margin-top' : 'l'
+///   },
+///   2
+/// )
+///
+spacing-based-properties($properties, $factor=null)
+	$spacing-properties = {}
+
+	for $property-name, $property-size in $properties
+		$property-size = to-str($property-size)
+		$spacing = $jig---spacing-config[$property-size]
+
+		if $spacing == null
+			error('jig:spacing-based-properties | unknown size "' + $property-size + '"')
+
+		if $jig---vars
+			{$property-name} spacing-var($property-size, $factor)
+		else
+			$spacing-properties[$property-name] = $spacing
+
+	if !$jig---vars
+		properties-for-breakpoints($spacing-properties, $factor)
+
+
+
+///
+/// @namespace Spacing:spacing-based-property
+///
+
+///
+/// Renders one property with a spacing size, the single-property version of `spacing-based-properties`. Several
+/// properties are better off in one `spacing-based-properties` call, which shares the media queries.
+///
+/// @memberof Spacing:spacing-based-property
+/// @function
+/// @preprocessormixin
+/// @name spacing-based-property
+/// @alias spacing-based-property
+///
+/// @param {String} $property - the property name
+/// @param {String} $size - a spacing size from the jig config (e.g. sm, md, l)
+/// @param {?Number} [$factor=null] - multiplies the value, if set
+/// @throws error if the size is unknown
+///
+/// @see spacing-based-properties
+///
+/// @example
+/// spacing-based-property(margin-top, l)
+///
+spacing-based-property($property, $size, $factor=null)
+	$properties = {}
+	$properties[to-str($property)] = $size
+	spacing-based-properties($properties, $factor)
 </code></pre>
         </article>
     </section>
@@ -156,13 +220,13 @@ spacing-based-attribute($attribute, $size, $factor=null)
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li class="namespace-member"><a href="Breakpoints.html">Breakpoints</a></li><li class="namespace"><a href="Breakpoints_attribute-for-breakpoints.html">Breakpoints:attribute-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_attributes-for-breakpoints.html">Breakpoints:attributes-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_breakpoint.html">Breakpoints:breakpoint</a></li><li class="namespace"><a href="Breakpoints_breakpoint-value.html">Breakpoints:breakpoint-value</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-query.html">Breakpoints:build-breakpoint-query</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-range.html">Breakpoints:build-breakpoint-range</a></li><li class="namespace"><a href="Breakpoints_get-auto-breakpoint.html">Breakpoints:get-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_is-named-breakpoint.html">Breakpoints:is-named-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint.html">Breakpoints:overwrite-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-attribute.html">Breakpoints:overwrite-breakpoint-for-attribute</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-attributes.html">Breakpoints:overwrite-breakpoint-for-attributes</a></li><li class="namespace"><a href="Breakpoints_reset-auto-breakpoint.html">Breakpoints:reset-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_set-auto-breakpoint.html">Breakpoints:set-auto-breakpoint</a></li><li class="namespace-member"><a href="Content.html">Content</a></li><li class="namespace"><a href="Content_base-font-size-value.html">Content:base-font-size-value</a></li><li class="namespace"><a href="Content_content-holder.html">Content:content-holder</a></li><li class="namespace"><a href="Content_content-padding-value.html">Content:content-padding-value</a></li><li class="namespace"><a href="Content_content-width-value.html">Content:content-width-value</a></li><li class="namespace-member"><a href="Grid.html">Grid</a></li><li class="namespace"><a href="Grid_grid-container.html">Grid:grid-container</a></li><li class="namespace"><a href="Grid_grid-item.html">Grid:grid-item</a></li><li class="namespace"><a href="Grid_grid-item-align.html">Grid:grid-item-align</a></li><li class="namespace"><a href="Grid_gutter-value.html">Grid:gutter-value</a></li><li class="namespace-member"><a href="Spacing.html">Spacing</a></li><li class="namespace"><a href="Spacing_spacing-based-attribute.html">Spacing:spacing-based-attribute</a></li><li class="namespace"><a href="Spacing_spacing-based-attributes.html">Spacing:spacing-based-attributes</a></li><li class="namespace"><a href="Spacing_spacing-value.html">Spacing:spacing-value</a></li><li class="namespace-member"><a href="Util.html">Util</a></li><li class="namespace"><a href="Util_hash-get-deep.html">Util:hash-get-deep</a></li><li class="namespace"><a href="Util_hash-next.html">Util:hash-next</a></li><li class="namespace"><a href="Util_str-join.html">Util:str-join</a></li><li class="namespace"><a href="Util_strip-unit.html">Util:strip-unit</a></li><li class="namespace"><a href="Util_to-em.html">Util:to-em</a></li><li class="namespace"><a href="Util_to-rem.html">Util:to-rem</a></li><li class="namespace"><a href="Util_to-str.html">Util:to-str</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li class="namespace-member"><a href="Breakpoints.html">Breakpoints</a></li><li class="namespace"><a href="Breakpoints_breakpoint.html">Breakpoints:breakpoint</a></li><li class="namespace"><a href="Breakpoints_breakpoint-value.html">Breakpoints:breakpoint-value</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-query.html">Breakpoints:build-breakpoint-query</a></li><li class="namespace"><a href="Breakpoints_build-breakpoint-range.html">Breakpoints:build-breakpoint-range</a></li><li class="namespace"><a href="Breakpoints_get-auto-breakpoint.html">Breakpoints:get-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_is-named-breakpoint.html">Breakpoints:is-named-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint.html">Breakpoints:overwrite-breakpoint</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-properties.html">Breakpoints:overwrite-breakpoint-for-properties</a></li><li class="namespace"><a href="Breakpoints_overwrite-breakpoint-for-property.html">Breakpoints:overwrite-breakpoint-for-property</a></li><li class="namespace"><a href="Breakpoints_properties-for-breakpoints.html">Breakpoints:properties-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_property-for-breakpoints.html">Breakpoints:property-for-breakpoints</a></li><li class="namespace"><a href="Breakpoints_reset-auto-breakpoint.html">Breakpoints:reset-auto-breakpoint</a></li><li class="namespace"><a href="Breakpoints_set-auto-breakpoint.html">Breakpoints:set-auto-breakpoint</a></li><li class="namespace-member"><a href="Content.html">Content</a></li><li class="namespace"><a href="Content_base-font-size-value.html">Content:base-font-size-value</a></li><li class="namespace"><a href="Content_content-holder.html">Content:content-holder</a></li><li class="namespace"><a href="Content_content-padding-value.html">Content:content-padding-value</a></li><li class="namespace"><a href="Content_content-padding-var.html">Content:content-padding-var</a></li><li class="namespace"><a href="Content_content-width-value.html">Content:content-width-value</a></li><li class="namespace-member"><a href="Grid.html">Grid</a></li><li class="namespace"><a href="Grid_grid-container.html">Grid:grid-container</a></li><li class="namespace"><a href="Grid_grid-item.html">Grid:grid-item</a></li><li class="namespace"><a href="Grid_grid-item-align.html">Grid:grid-item-align</a></li><li class="namespace"><a href="Grid_gutter-value.html">Grid:gutter-value</a></li><li class="namespace"><a href="Grid_gutter-var.html">Grid:gutter-var</a></li><li class="namespace-member"><a href="Spacing.html">Spacing</a></li><li class="namespace"><a href="Spacing_spacing-based-properties.html">Spacing:spacing-based-properties</a></li><li class="namespace"><a href="Spacing_spacing-based-property.html">Spacing:spacing-based-property</a></li><li class="namespace"><a href="Spacing_spacing-value.html">Spacing:spacing-value</a></li><li class="namespace"><a href="Spacing_spacing-var.html">Spacing:spacing-var</a></li><li class="namespace-member"><a href="Util.html">Util</a></li><li class="namespace"><a href="Util_hash-get-deep.html">Util:hash-get-deep</a></li><li class="namespace"><a href="Util_hash-next.html">Util:hash-next</a></li><li class="namespace"><a href="Util_str-join.html">Util:str-join</a></li><li class="namespace"><a href="Util_strip-unit.html">Util:strip-unit</a></li><li class="namespace"><a href="Util_to-em.html">Util:to-em</a></li><li class="namespace"><a href="Util_to-rem.html">Util:to-rem</a></li><li class="namespace"><a href="Util_to-str.html">Util:to-str</a></li><li class="namespace-member"><a href="Vars.html">Vars</a></li><li class="namespace"><a href="Vars_define-vars.html">Vars:define-vars</a></li><li class="namespace"><a href="Vars_first-breakpoint-value.html">Vars:first-breakpoint-value</a></li><li class="namespace"><a href="Vars_var-reference.html">Vars:var-reference</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Jan 30 2026 20:35:51 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Nov 27 2026 22:57:02 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

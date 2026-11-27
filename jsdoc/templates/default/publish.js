@@ -6,7 +6,8 @@ var fs = require('jsdoc/fs');
 var helper = require('jsdoc/util/templateHelper');
 var logger = require('jsdoc/util/logger');
 var path = require('jsdoc/path');
-var taffy = require('taffydb').taffy;
+// jsdoc's own database, with the interface of the Taffy Database library
+var taffy = require('@jsdoc/salty').taffy;
 var template = require('jsdoc/template');
 var util = require('util');
 
@@ -388,7 +389,7 @@ function buildNav(members) {
 }
 
 /**
-    @param {TAFFY} taffyData See <http://taffydb.com/>.
+    @param {TAFFY} taffyData jsdoc's doclet database (@jsdoc/salty, with the Taffy Database interface).
     @param {object} opts
     @param {Tutorial} tutorials
  */

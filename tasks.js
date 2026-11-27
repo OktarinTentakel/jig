@@ -1,10 +1,13 @@
 /*
- * ~JIG TASKS~
+ * ~TASKS~
  *
  * Build, serve and document jig, run by tasuku. Pick a task with --task:
  * - build: compile all demo stylesheets
  * - start: build, serve docs/ with live reload and rebuild on changes
  * - docs: render the jsdoc references for all implementations
+ *
+ * Logs go through roarr as JSON lines; the package.json scripts enable it (ROARR_LOG) and pipe the output through
+ * `roarr pretty-print`, which adds time and level. Run directly with node, logging stays silent.
  */
 
 
@@ -18,6 +21,7 @@ import {fileURLToPath} from 'node:url';
 
 import task from 'tasuku';
 import yargs from 'yargs';
+import {Roarr as log} from 'roarr';
 import outdent from 'outdent';
 import {deleteAsync as del} from 'del';
 import browserSync from 'browser-sync';
@@ -61,21 +65,27 @@ const
 			name : 'scss',
 			language : 'scss',
 			entry : path.join(EXAMPLES_DIR, 'scss', 'main.scss'),
-			loadPaths : [path.join(SOURCE_DIR, 'scss'), CLIENT_DIR],
+			loadPaths : [path.join(SOURCE_DIR, 'scss')],
 		},
 		{
 			name : 'scss-legacy',
 			language : 'scss',
 			entry : path.join(EXAMPLES_DIR, 'scss-legacy', 'main.scss'),
-			loadPaths : [path.join(SOURCE_DIR, 'scss-legacy'), CLIENT_DIR],
+			loadPaths : [path.join(SOURCE_DIR, 'scss-legacy')],
 			silenceDeprecations : LEGACY_SILENCED_DEPRECATIONS,
 		},
 		{
 			name : 'stylus',
 			language : 'stylus',
 			entry : path.join(EXAMPLES_DIR, 'stylus', 'main.styl'),
-			loadPaths : [path.join(SOURCE_DIR, 'stylus'), CLIENT_DIR],
+			loadPaths : [path.join(SOURCE_DIR, 'stylus')],
 		},
+	],
+
+	// client CSS the demo page loads as it is, before the stylesheets above; copied next to them, since GitHub Pages
+	// serves docs/ only, never node_modules
+	CLIENT_STYLESHEETS = [
+		path.join(CLIENT_DIR, 'normalize.css', 'normalize.css'),
 	],
 
 	JSDOC_CONFIGS = [
@@ -108,6 +118,34 @@ const
 
 
 //###[ HELPERS ]########################################################################################################
+
+// tasuku renders through ink, which keeps console output above its animated task list; roarr's own writer would
+// write straight to stdout and tear that list apart. And since stdout is a pipe to the pretty-printer, tasuku has to be
+// told it may animate anyway.
+function defineTasukuLogging(){
+	const roarr = globalThis.ROARR = globalThis.ROARR ?? {};
+
+	roarr.write = message => {
+		console.log(message);
+	};
+
+	process.stdout.isTTY = true;
+}
+
+
+
+// during development an unexpected error must not take the server down: logged, the watcher retries on the next save
+function keepAliveOnErrors(){
+	process.on('uncaughtException', error => {
+		log.error(`tasks | unhandled exception: ${error.stack ?? error}`);
+	});
+
+	process.on('unhandledRejection', reason => {
+		log.error(`tasks | unhandled promise rejection: ${reason?.stack ?? reason}`);
+	});
+}
+
+
 
 // if a task ends too fast, tasuku does not get around to rendering its state, so we give it a moment
 function delayTasukuTask(delayMs=250){
@@ -225,7 +263,7 @@ function showStartUpDisplay(){
 		`;
 	}
 
-	console.log(`${message}\n${'\\'.repeat(60)}\n`);
+	log.info(`${message}\n${'\\'.repeat(60)}\n`);
 }
 
 
@@ -236,12 +274,20 @@ function buildStyles(message=null){
 	return task('building styles', async ({setStatus, setOutput}) => {
 		setStatus('building');
 
+		fs.mkdirSync(CSS_OUT_DIR, {recursive : true});
+		for( const clientStylesheet of CLIENT_STYLESHEETS ){
+			fs.copyFileSync(clientStylesheet, path.join(CSS_OUT_DIR, path.basename(clientStylesheet)));
+		}
+
 		for( const stylesheet of STYLESHEETS ){
 			await compileStylesheet(stylesheet);
 		}
 
 		setStatus('built');
-		setOutput(message ?? STYLESHEETS.map(stylesheet => `${stylesheet.name}.css`).join(', '));
+		setOutput(message ?? [
+			...CLIENT_STYLESHEETS.map(clientStylesheet => path.basename(clientStylesheet)),
+			...STYLESHEETS.map(stylesheet => `${stylesheet.name}.css`),
+		].join(', '));
 	});
 }
 
@@ -290,23 +336,37 @@ function watch(server){
 
 			const eventMessage = `${event}@${path.relative(ROOT_DIR, targetPath)}`;
 
-			if( /\.(scss|styl|cjs)$/.test(targetPath) ){
+			// the task line only shows the latest event, the log keeps every one with its time; the Stylus plugin is no
+			// stylesheet and no demo stylesheet loads it: once one does, require caches it, and the start script needs
+			// `--watch-path=source/stylus/plugin.cjs` to restart on changes to it
+			if( /\.(scss|styl)$/.test(targetPath) ){
+				log.info(eventMessage);
+
 				try {
 					await buildStyles(`${eventMessage} -> rebuilt styles`);
 					setError(false);
 					setOutput(`${eventMessage} -> rebuilt styles, hot reloading`);
+					log.info(`${eventMessage} -> rebuilt styles, hot reloading`);
 					server.reload('*.css');
 				} catch(error){
 					// stay alive during development, the next save gets another try
 					setError(error.message);
+					log.error(error.message);
 				}
 			} else if( /\.(html|js)$/.test(targetPath) ){
 				setOutput(`${eventMessage} -> reloading`);
+				log.info(`${eventMessage} -> reloading`);
 				server.reload();
 			}
 		});
 	});
 }
+
+
+
+//###[ SETUP ]##########################################################################################################
+
+defineTasukuLogging();
 
 
 
@@ -327,6 +387,7 @@ switch( TASK ){
 
 	case 'start': {
 		showStartUpDisplay();
+		keepAliveOnErrors();
 
 		const server = browserSync.create();
 
@@ -334,7 +395,7 @@ switch( TASK ){
 			await buildStyles();
 		} catch(error){
 			// a broken stylesheet must not keep the server down, the watcher retries on the next save
-			console.error(error.message);
+			log.error(error.message);
 		}
 
 		await Promise.all([
@@ -344,7 +405,7 @@ switch( TASK ){
 	} break;
 
 	default:
-		console.error(`tasks | unknown task "${TASK}", choose one with --task=build|start|docs`);
+		log.error(`tasks | unknown task "${TASK}", choose one with --task=build|start|docs`);
 		process.exitCode = 1;
 	break;
 }

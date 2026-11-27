@@ -1,14 +1,35 @@
+//
+// ~GLOBALS~
+//
+// Reads the jig config and fills every gap with a default. Each top-level key replaces its default as a whole: a
+// custom 'breakpoints' map is the complete list of breakpoints, not an addition to the default ones.
+//
+
+
+
+//###[ CONFIG ]#########################################################################################################
+
+// both names work: $JIG_CONFIG reads nicely in a project's defines, $jig---config follows jig's internal naming
 $JIG_CONFIG: null !default;
 $jig---config: null !default;
-@if (type-of($jig---config) != 'map') and (type-of($JIG_CONFIG) == 'map') {
+
+@if $jig---config == null {
 	$jig---config: $JIG_CONFIG;
 }
 
-@if type-of($jig---config) != 'map' {
-	@error 'jig:globals | jig config is undefined or not a map'
+// no config at all is fine, everything falls back to the defaults below
+// (an empty map is a list for Sass, so it gets its own check)
+@if $jig---config == null {
+	$jig---config: ();
+} @else if (type-of($jig---config) != 'map') and ($jig---config != ()) {
+	@error 'jig:globals | jig config is not a map';
 }
 
 
+
+//###[ DEFAULTS ]#######################################################################################################
+
+// first line: the configured value, second line: the default, for a missing or null key
 
 $jig---breakpoint-config: map-get($jig---config, 'breakpoints') !default;
 $jig---breakpoint-config: (
@@ -17,7 +38,18 @@ $jig---breakpoint-config: (
 	'large' : 1280px
 ) !default;
 
-
+// "large" while the breakpoints have one, otherwise the largest breakpoint, since custom breakpoints replace the
+// default names as a whole
+$jig---print-breakpoint: map-get($jig---config, 'print-breakpoint') !default;
+@if $jig---print-breakpoint == null {
+	@if map-has-key($jig---breakpoint-config, 'large') {
+		$jig---print-breakpoint: 'large';
+	} @else {
+		$jig---print-breakpoint: nth(map-keys($jig---breakpoint-config), -1);
+	}
+} @else if not map-has-key($jig---breakpoint-config, $jig---print-breakpoint) {
+	@error 'jig:globals | unknown print breakpoint "#{$jig---print-breakpoint}"';
+}
 
 $jig---grid-config: map-get($jig---config, 'grid') !default;
 $jig---grid-config: (
@@ -31,8 +63,6 @@ $jig---grid-config: (
 		'vertical' : 20px
 	)
 ) !default;
-
-
 
 $jig---spacing-config: map-get($jig---config, 'spacing') !default;
 $jig---spacing-config: (
@@ -53,8 +83,6 @@ $jig---spacing-config: (
 	)
 ) !default;
 
-
-
 $jig---content-config: map-get($jig---config, 'content') !default;
 $jig---content-config: (
 	'padding' : (
@@ -66,12 +94,9 @@ $jig---content-config: (
 	'base-font-size' : 16px
 ) !default;
 
-
-
 $jig---base-font-size: map-get($jig---content-config, 'base-font-size') !default;
 $jig---base-font-size: 16px !default;
 
-
-
-$jig---print-breakpoint: map-get($jig---config, 'print-breakpoint') !default;
-$jig---print-breakpoint: 'large' !default;
+// true makes jig's gutter, padding and spacing mixins use the CSS vars of `define-vars()`
+$jig---vars: map-get($jig---config, 'vars') !default;
+$jig---vars: false !default;

@@ -1,190 +1,258 @@
-/**
- * @namespace Breakpoints
- */
+//
+// ~BREAKPOINTS~
+//
+// Named breakpoints, media queries built from them, and helpers to pick or render values per breakpoint. Queries are
+// mobile first and in em, the only unit that behaves under zoom and changed browser font sizes.
+//
+// Stylus evaluates a block before the block mixin around it, so inside `+breakpoint(medium)` an "auto" value has
+// already resolved before the mixin could set "medium". The mixin checks afterwards and fails loudly on a mismatch;
+// `set-auto-breakpoint`, an explicit breakpoint or the jig Stylus plugin (source/stylus/plugin.cjs) avoid it.
+//
 
 
 
+///
+/// @namespace Breakpoints
+///
+
+
+
+//###[ STATE ]##########################################################################################################
+
+// the breakpoint "auto" values resolve to
 $jig---auto-breakpoint = keys($jig---breakpoint-config)[0]
 
+// records are kept per depth of nesting, in variables, since Stylus does not reliably change a global hash from
+// inside a function: what "auto" values resolved to while Stylus evaluated a block, in
+// $jig---auto-breakpoint-resolved-1 for the outermost block and so on (names separated by spaces), so each mixin
+// checks its own block's values only; and for a pending set-auto-breakpoint(), the breakpoint it chose and the one
+// it replaced, in $jig---auto-breakpoint-set-0 and $jig---auto-breakpoint-before-set-0 at the top level, -1 inside
+// the outermost block and so on, for the block one level deeper, so the mixins, which Stylus runs from the inside
+// out, know whose set it is, and what it chose even after the block changed the auto breakpoint again
+
+// true while a set-auto-breakpoint() is pending, at whatever depth, for the jig Stylus plugin
+$jig---is-auto-breakpoint-set = false
+
+// the auto breakpoint the pending set replaced, for the jig Stylus plugin, which uses a set up at any depth
+$jig---auto-breakpoint-before-set = null
+
+// set by the jig Stylus plugin: with it, "auto" resolves right in every block, so each mixin checks its own values,
+// instead of handing those of nested blocks without a name up to the block around them
+$jig---is-stylus-plugin-active = false
 
 
-/**
- * @namespace Breakpoints:get-auto-breakpoint
- */
 
-/**
- * Returns the current auto breakpoint value.
- *
- * @memberof Breakpoints:get-auto-breakpoint
- * @function
- * @name get-auto-breakpoint
- * @alias get-auto-breakpoint
- *
- * @returns {String} the name of the current named auto breakpoint
- *
- * @see set-auto-breakpoint
- * @see reset-auto-breakpoint
- *
- * @example
- * get-auto-breakpoint()
- *   => 'medium'
- */
+//###[ AUTO BREAKPOINT ]################################################################################################
+
+///
+/// @namespace Breakpoints:get-auto-breakpoint
+///
+
+///
+/// Returns the breakpoint "auto" values currently resolve to: the one set with `set-auto-breakpoint` (or by the jig
+/// Stylus plugin), otherwise the first configured one.
+///
+/// @memberof Breakpoints:get-auto-breakpoint
+/// @function
+/// @name get-auto-breakpoint
+/// @alias get-auto-breakpoint
+///
+/// @returns {String} the name of the current auto breakpoint
+///
+/// @see set-auto-breakpoint
+/// @see reset-auto-breakpoint
+///
+/// @example
+/// set-auto-breakpoint(medium)
+/// get-auto-breakpoint()
+/// => 'medium'
+///
 get-auto-breakpoint()
+	$depth = jig---breakpoint-depth()
+
+	// inside +breakpoint() blocks, remember what "auto" became at this depth, for the check of that block's mixin
+	if $depth > 0
+		$recorded = jig---record-resolved-auto-breakpoint($depth, $jig---auto-breakpoint)
+
 	return $jig---auto-breakpoint
 
 
 
-/**
- * @namespace Breakpoints:set-auto-breakpoint
- */
+///
+/// @namespace Breakpoints:set-auto-breakpoint
+///
 
-/**
- * Sets the auto breakpoint to a named breakpoint value.
- * Hint: in Stylus we have to do this manually, if we want to use auto breakpoint values,
- * since blocks are always evaluated _before_ the block mixin around the block, which results
- * in the block only knowing the breakpoint before the mixin.
- *
- * @memberof Breakpoints:set-auto-breakpoint
- * @function
- * @name set-auto-breakpoint
- * @alias set-auto-breakpoint
- *
- * @param {String} $breakpoint - a named breakpoint defined in the jig config
- * @throws error if breakpoint is unknown
- *
- * @see reset-auto-breakpoint
-
- * @example
- * set-auto-breakpoint(medium)
- * +breakpoint(medium)
- *   ...
- */
+///
+/// Sets the breakpoint "auto" values resolve to. Call it right before `+breakpoint(…)` with the same breakpoint, if
+/// the block uses "auto" values: Stylus evaluates the block before the mixin, so the mixin cannot do this in time.
+/// The set is for the very next block (without the jig Stylus plugin: the next block at the same level); once that
+/// block is done, the auto breakpoint this call replaced returns. The plugin makes this call unnecessary for named
+/// blocks.
+///
+/// A `+breakpoint()` without a breakpoint right after renders the breakpoint set here, so the name is written once.
+///
+/// @memberof Breakpoints:set-auto-breakpoint
+/// @function
+/// @name set-auto-breakpoint
+/// @alias set-auto-breakpoint
+///
+/// @param {String} $breakpoint - a breakpoint name from the jig config
+/// @throws error if the breakpoint is unknown
+///
+/// @see reset-auto-breakpoint
+/// @see breakpoint
+///
+/// @example
+/// set-auto-breakpoint(medium)
+/// +breakpoint(medium)
+///   padding gutter-value()
+/// => @media print, screen and (min-width: 48em){ padding: 30px; }
+/// set-auto-breakpoint(medium)
+/// +breakpoint()
+///   padding gutter-value()
+/// => @media print, screen and (min-width: 48em){ padding: 30px; }
+///
 set-auto-breakpoint($breakpoint)
 	$breakpoint = to-str($breakpoint)
 
-	if $breakpoint in $jig---breakpoint-config
-		define('$jig---auto-breakpoint', $breakpoint, true)
-	else
-		error('jig:set-current-breakpoint | unknown named breakpoint "'+$breakpoint+'"')
+	if !($breakpoint in $jig---breakpoint-config)
+		error('jig:set-auto-breakpoint | unknown breakpoint "' + $breakpoint + '"')
+
+	$depth = jig---breakpoint-depth()
+
+	// a second call before the block keeps the first one's original, which is what the block has to restore, but
+	// chooses the breakpoint
+	if jig---lookup-string('$jig---auto-breakpoint-before-set-' + $depth) == null
+		define('$jig---auto-breakpoint-before-set-' + $depth, '' + $jig---auto-breakpoint, true)
+	define('$jig---auto-breakpoint-set-' + $depth, $breakpoint, true)
+
+	if !$jig---is-auto-breakpoint-set
+		define('$jig---auto-breakpoint-before-set', $jig---auto-breakpoint, true)
+
+	define('$jig---auto-breakpoint', $breakpoint, true)
+	define('$jig---is-auto-breakpoint-set', true, true)
 
 
 
-/**
- * @namespace Breakpoints:reset-auto-breakpoint
- */
+///
+/// @namespace Breakpoints:reset-auto-breakpoint
+///
 
-/**
- * Resets the auto breakpoint to the first/smallest named breakpoint defined in the jig config.
- * Hint: although you may do this manually in Stylus, this is automatically called at the end of the
- * breakpoint mixin, so usually you should be fine with set-auto-breakpoint, without resetting, if you
- * use a breakpoint directly after the call.
- *
- * @memberof Breakpoints:reset-auto-breakpoint
- * @function
- * @name reset-auto-breakpoint
- * @alias reset-auto-breakpoint
- *
- * @see set-auto-breakpoint
-
- * @example
- * reset-auto-breakpoint()
- */
+///
+/// Resets the auto breakpoint to the first configured breakpoint. Only needed after a `set-auto-breakpoint` that no
+/// breakpoint block follows: the block that uses the set up restores the auto breakpoint the set replaced.
+///
+/// @memberof Breakpoints:reset-auto-breakpoint
+/// @function
+/// @name reset-auto-breakpoint
+/// @alias reset-auto-breakpoint
+///
+/// @see set-auto-breakpoint
+///
+/// @example
+/// reset-auto-breakpoint()
+///
 reset-auto-breakpoint()
 	define('$jig---auto-breakpoint', keys($jig---breakpoint-config)[0], true)
+	define('$jig---is-auto-breakpoint-set', false, true)
+	define('$jig---auto-breakpoint-before-set', null, true)
+	define('$jig---auto-breakpoint-before-set-' + jig---breakpoint-depth(), null, true)
+	define('$jig---auto-breakpoint-set-' + jig---breakpoint-depth(), null, true)
 
 
 
-/**
- * @namespace Breakpoints:is-named-breakpoint
- */
+//###[ QUERIES ]########################################################################################################
 
-/**
- * Returns if the given breakpoint is a registered named breakpoint to be found in the jig config.
- *
- * @memberof Breakpoints:is-named-breakpoint
- * @function
- * @name is-named-breakpoint
- * @alias is-named-breakpoint
- *
- * @param {String} $breakpoint - a named breakpoint defined in the jig config
- * @returns {Boolean} true if breakpoint is a registered named breakpoint name
- *
- * @example
- * is-named-breakpoint(medium)
- *   => true
- */
+///
+/// @namespace Breakpoints:is-named-breakpoint
+///
+
+///
+/// Tells whether a name is a breakpoint from the jig config.
+///
+/// @memberof Breakpoints:is-named-breakpoint
+/// @function
+/// @name is-named-breakpoint
+/// @alias is-named-breakpoint
+///
+/// @param {String} $breakpoint - the name to check
+/// @returns {Boolean} true for a configured breakpoint
+///
+/// @example
+/// is-named-breakpoint(medium)
+/// => true
+/// is-named-breakpoint(huge)
+/// => false
+///
 is-named-breakpoint($breakpoint)
-	$breakpoint = to-str($breakpoint)
-
-	return $breakpoint in $jig---breakpoint-config
+	return to-str($breakpoint) in $jig---breakpoint-config
 
 
 
-/**
- * @namespace Breakpoints:build-breakpoint-range
- */
+///
+/// @namespace Breakpoints:build-breakpoint-range
+///
 
-/**
- * Returns a string to be used in a media query, which defines the range/bounds of a breakpoint with
- * min and/or max value.
- *
- * @memberof Breakpoints:build-breakpoint-range
- * @function
- * @name build-breakpoint-range
- * @alias build-breakpoint-range
- *
- * @param {?Number} [$min=null] - the min width of the breakpoint
- * @param {?Number} [$max=null] - the max width of the breakpoint
- * @returns {String} the media query string for the breakpoint range
- *
- * @example
- * build-breakpoint-range(0, 767px)
- *   => '(min-width: 0) and (max-width: 767px)'
- * build-breakpoint-range(null, 100rem)
- *   => '(max-width: 100rem)'
- */
+///
+/// Builds the width part of a media query from a min and/or max width.
+///
+/// @memberof Breakpoints:build-breakpoint-range
+/// @function
+/// @name build-breakpoint-range
+/// @alias build-breakpoint-range
+///
+/// @param {?Number} [$min=null] - the min width, left out if null
+/// @param {?Number} [$max=null] - the max width, left out if null
+/// @returns {String} the query part, empty without min and max
+///
+/// @example
+/// build-breakpoint-range(48em, 79.9375em)
+/// => '(min-width: 48em) and (max-width: 79.9375em)'
+/// build-breakpoint-range(null, 64em)
+/// => '(max-width: 64em)'
+///
 build-breakpoint-range($min=null, $max=null)
-	$min-query = ($min != null) ? '(min-width: '+$min+')' : null
-	$max-query = ($max != null) ? '(max-width: '+$max+')' : null
+	$min-query = ($min != null) ? '(min-width: ' + $min + ')' : null
+	$max-query = ($max != null) ? '(max-width: ' + $max + ')' : null
 
 	return str-join(($min-query $max-query), ' and ')
 
 
 
-/**
- * @namespace Breakpoints:build-breakpoint-query
- */
+///
+/// @namespace Breakpoints:build-breakpoint-query
+///
 
-/**
- * Constructs a query to be used in a media query, based on a breakpoint definition.
- * Also automatically converts values to rem.
- *
- * Directions in composite definitions may be "up", "down" or "only".
- *
- * You may also define the special breakpoints "landscape" or "portrait" to cover device orientations.
- *
- * @memberof Breakpoints:build-breakpoint-query
- * @function
- * @name build-breakpoint-query
- * @alias build-breakpoint-query
- *
- * @param {?Number|Literal|List<String>} [$breakpoint-definition=0] - either a simple number or a composite definition of width and direction, where the width may either be a number or a name defined in the named breakpoints
- * @returns {String} the media query string for the breakpoint definition
- * @throws error if named breakpoint is unknown
- * @throws error if an unnamed breakpoint has an "only" direction
- *
- * @example
- * build-breakpoint-query(200rem)
- *   => '(min-width: 200rem)'
- * build-breakpoint-query(small down)
- *   => '(max-width: 199rem)'
- * build-breakpoint-query(('large' 'only'))
- *   => '(min-width: 200rem) and (max-width: 499rem)'
- * build-breakpoint-query(1024px only)
- *   => '(min-width: 64rem) and (max-width: 64rem)'
- * build-breakpoint-query(landscape)
- *   => '(orientation: landscape)'
- */
+///
+/// Builds the width part of a media query from a breakpoint definition, converted to em.
+///
+/// A definition is a breakpoint, optionally followed by a direction: "up" (the default, from the breakpoint on),
+/// "down" (up to the breakpoint, for a named one: up to the next one) or "only" (from a named breakpoint up to the next
+/// one). The breakpoint is a name from the config or a plain width. The special breakpoints "landscape" and "portrait"
+/// query the orientation instead.
+///
+/// @memberof Breakpoints:build-breakpoint-query
+/// @function
+/// @name build-breakpoint-query
+/// @alias build-breakpoint-query
+///
+/// @param {Number|String|List} [$breakpoint-definition=0] - a breakpoint, optionally followed by a direction
+/// @returns {String} the query part, empty for a query that always matches
+/// @throws error if a named breakpoint is unknown
+/// @throws error if "only" is used with a plain width
+///
+/// @example
+/// build-breakpoint-query(1200px)
+/// => '(min-width: 75em)'
+/// build-breakpoint-query(medium down)
+/// => '(max-width: 79.9375em)'
+/// build-breakpoint-query(medium only)
+/// => '(min-width: 48em) and (max-width: 79.9375em)'
+/// build-breakpoint-query(1024px down)
+/// => '(max-width: 64em)'
+/// build-breakpoint-query(landscape)
+/// => '(orientation: landscape)'
+///
 build-breakpoint-query($breakpoint-definition=0)
 	$breakpoint = $breakpoint-definition[0] ? to-str($breakpoint-definition[0], $only-ident:true) : 0
 	$direction = $breakpoint-definition[1] ? to-str($breakpoint-definition[1]) : 'up'
@@ -192,25 +260,23 @@ build-breakpoint-query($breakpoint-definition=0)
 	$next-breakpoint = null
 	$min = null
 	$max = null
-	$query-em-conversion-base = 16px // this is always 16px, no matter what is defined on <html>
+	// browsers resolve em in media queries against their default font size, never against <html>
+	$query-em-conversion-base = 16px
 
 	if $breakpoint == 'overwrite'
 		return '(min-width: 0)'
 	else if ($breakpoint == 'landscape') or ($breakpoint == 'portrait')
-		return '(orientation: '+$breakpoint+')'
+		return '(orientation: ' + $breakpoint + ')'
 	else if type($breakpoint) == 'string'
-		if is-named-breakpoint($breakpoint)
-			$breakpoint-name = $breakpoint
-			$breakpoint = $jig---breakpoint-config[$breakpoint-name]
-			$next-breakpoint = hash-next($jig---breakpoint-config, $breakpoint-name)
-		else
-			error('jig:build-breakpoint-query | "'+$breakpoint-definition+'" is not a defined breakpoint')
+		if !is-named-breakpoint($breakpoint)
+			error('jig:build-breakpoint-query | "' + $breakpoint-definition + '" is not a defined breakpoint')
+
+		$breakpoint-name = $breakpoint
+		$breakpoint = $jig---breakpoint-config[$breakpoint-name]
+		$next-breakpoint = hash-next($jig---breakpoint-config, $breakpoint-name)
 
 	if ($breakpoint-name == null) and ($direction == 'only')
-		error('jig:build-breakpoint-query | only named media queries can have an "only" range')
-
-	// we are building media queries with em instead of rem and px
-	// why? => https://zellwk.com/blog/media-query-units/
+		error('jig:build-breakpoint-query | only named breakpoints can have an "only" range')
 
 	if ($direction == 'only') or ($direction == 'up')
 		$min = to-em($breakpoint, $query-em-conversion-base)
@@ -218,7 +284,8 @@ build-breakpoint-query($breakpoint-definition=0)
 	if ($direction == 'only') or ($direction == 'down')
 		if $breakpoint-name == null
 			$max = to-em($breakpoint, $query-em-conversion-base)
-		else if $next-breakpoint-name != null
+		else if $next-breakpoint != null
+			// one px below the next breakpoint, so neighbouring ranges never overlap
 			$max = to-em($next-breakpoint, $query-em-conversion-base) - to-em(1px, $query-em-conversion-base)
 
 	if ($min == 0) and ($max == null)
@@ -228,44 +295,183 @@ build-breakpoint-query($breakpoint-definition=0)
 
 
 
-/**
- * @namespace Breakpoints:breakpoint
- */
+//###[ BREAKPOINT BLOCKS ]##############################################################################################
 
-/**
- * Renders media queries based one one or more breakpoint definitions.
- *
- * @memberof Breakpoints:breakpoint
- * @function
- * @name breakpoint
- * @alias breakpoint
- *
- * @param {Number|Literal|List<String>|List<Literal>|List<List<String>>} $breakpoint-definitions - a list of breakpoint definitions according to build-breakpoint-query
- *
- * @see set-auto-breakpoint
- *
- * @example
- * +breakpoint(small)
- *   ...
- * +breakpoint(small down, large up)
- *   ...
- */
+// how many +breakpoint() calls are running, the calling one included: 1 for the outermost block, more for a block
+// nested in the block of another one (Stylus evaluates a block while its own mixin call is pending)
+jig---breakpoint-depth()
+	$depth = 0
+
+	for $caller in called-from
+		if to-str($caller) == 'breakpoint'
+			$depth = $depth + 1
+
+	return $depth
+
+
+
+// adds a name to what "auto" resolved to at a depth (see STATE); lookup() wraps a variable's value, so one cleared to
+// null is falsy, but not equal to null; call it assigned, since a bare call would run as a mixin
+jig---record-resolved-auto-breakpoint($depth, $name)
+	$variable = '$jig---auto-breakpoint-resolved-' + $depth
+	$recorded = lookup($variable)
+	define($variable, $recorded ? ($recorded + ' ' + $name) : ('' + $name), true)
+
+	return true
+
+
+
+// returns what "auto" resolved to in the block of the calling +breakpoint(), as a list of names, or null, and removes
+// it from the record; the outer blocks' values stay for their own mixins
+jig---take-resolved-auto-breakpoints()
+	$variable = '$jig---auto-breakpoint-resolved-' + jig---breakpoint-depth()
+	$recorded = lookup($variable)
+
+	if !$recorded
+		return null
+
+	// split first: define() changes the value lookup() returned
+	$names = split(' ', $recorded)
+	define($variable, null, true)
+
+	return $names
+
+
+
+// the value of one of the per-depth records (see STATE), as a string, or null
+jig---lookup-string($variable)
+	$value = lookup($variable)
+
+	return $value ? ('' + $value) : null
+
+
+
+///
+/// @namespace Breakpoints:breakpoint
+///
+
+///
+/// Wraps its block in a media query for each breakpoint definition (see `build-breakpoint-query`).
+///
+/// Named breakpoints up to the configured print breakpoint, and every "down" range, also apply to print, so printouts
+/// get a sensible layout instead of the smallest one.
+///
+/// "auto" values inside the block: Stylus evaluates the block before this mixin runs, so they resolve against the
+/// auto breakpoint set before the block. The mixin checks what they resolved to and fails if it is not its own
+/// breakpoint, or if it renders several. Call `set-auto-breakpoint` with the same breakpoint right before, pass the
+/// breakpoint explicitly, or use the jig Stylus plugin, which sets it in time. Definitions without a breakpoint name
+/// (plain widths, orientations) keep the surrounding auto breakpoint.
+///
+/// With the jig Stylus plugin, the rule is the same as in SCSS: a `set-auto-breakpoint` applies to the very next
+/// block, at any depth, which uses it up; a set no block used up ends with the block it was made in; every block
+/// restores the auto breakpoint it found. Without the plugin, a set applies to the block right after it, at the same
+/// level, and Stylus evaluates blocks from the inside out, so every named block, nested ones included, needs its own
+/// `set-auto-breakpoint` for "auto" values; where values would be wrong, the check fails loudly instead.
+///
+/// A block passed through a mixin of your own into `+breakpoint()` is evaluated before that mixin runs, outside of
+/// any breakpoint block, so neither the check nor the plugin sees it: call `set-auto-breakpoint` with the same
+/// breakpoint before calling such a mixin, or pass the breakpoint explicitly.
+///
+/// Without a breakpoint definition, it renders the breakpoint set with `set-auto-breakpoint` right before, so the
+/// name is written once. Without either, it fails instead of rendering nothing.
+///
+/// @memberof Breakpoints:breakpoint
+/// @function
+/// @preprocessormixin
+/// @name breakpoint
+/// @alias breakpoint
+///
+/// @param {...(Number|String|List)} [$breakpoint-definitions] - breakpoint definitions, the auto breakpoint if none
+/// @throws error if an "auto" value in the block resolved to a different breakpoint
+/// @throws error if there is no breakpoint definition and no auto breakpoint set before
+///
+/// @see build-breakpoint-query
+/// @see set-auto-breakpoint
+///
+/// @example
+/// +breakpoint(medium)
+///   padding gutter-value($breakpoint:medium)
+/// => @media print, screen and (min-width: 48em){ padding: 30px; }
+/// set-auto-breakpoint(medium)
+/// +breakpoint()
+///   padding gutter-value()
+/// => @media print, screen and (min-width: 48em){ padding: 30px; }
+/// +breakpoint(small down, large up)
+///   display none
+///
 breakpoint($breakpoint-definitions...)
-	for $breakpoint-definition in $breakpoint-definitions
-		$query = build-breakpoint-query($breakpoint-definition)
-		$breakpoint = $breakpoint-definition[0] ? to-str($breakpoint-definition[0], $only-ident:true) : 0
-		$direction = $breakpoint-definition[1] ? to-str($breakpoint-definition[1]) : 'up'
-		$breakpoint-index = index(keys($jig---breakpoint-config), $breakpoint)
-		$print-breakpoint-index = index(keys($jig---breakpoint-config), $jig---print-breakpoint)
+	$depth = jig---breakpoint-depth()
 
-		// set current breakpoint var to mixin breakpoint value to allow for auto-evaluation inside
-		if is-named-breakpoint($breakpoint)
-			set-auto-breakpoint($breakpoint)
+	// a set made one level up, right around this block, is for it; one made inside this block's own block, and used
+	// up by no block there, ends with this block
+	$auto-breakpoint-before-set-for-this-block = jig---lookup-string('$jig---auto-breakpoint-before-set-' + ($depth - 1))
+	$auto-breakpoint-set-for-this-block = jig---lookup-string('$jig---auto-breakpoint-set-' + ($depth - 1))
+	$auto-breakpoint-before-set-inside-this-block = jig---lookup-string('$jig---auto-breakpoint-before-set-' + $depth)
 
-		if $query == ''
+	// an empty call still passes one definition, which is null; length() cannot tell, and 0 is falsy as well
+	if typeof($breakpoint-definitions[0]) == 'null'
+		if $auto-breakpoint-set-for-this-block == null
+			$message = 'jig:breakpoint | no breakpoint given and no auto breakpoint set, pass a breakpoint or call '
+			$message = $message + 'set-auto-breakpoint() right before'
+			error($message)
+
+		// the block's values resolved against the set breakpoint, or against one set inside the block, as in SCSS;
+		// assigned, since a bare call would run as a mixin, where return does not end anything
+		$taken = jig---take-resolved-auto-breakpoints()
+
+		// calls itself with the name the set chose: the block was evaluated already and may have changed the auto
+		// breakpoint since; only arguments form definitions Stylus can index, and a block mixin cannot return early,
+		// so everything else lives in the else branch
+		+breakpoint(convert($auto-breakpoint-set-for-this-block))
 			{block}
-		else
-			if	($breakpoint-index != null) and (($breakpoint-index <= $print-breakpoint-index) or ($direction == 'down'))
+	else
+		$resolved-auto-breakpoints = jig---take-resolved-auto-breakpoints()
+		$own-breakpoint = to-str($breakpoint-definitions[0][0], $only-ident:true)
+		$has-own-name = (length($breakpoint-definitions) == 1) and is-named-breakpoint($own-breakpoint)
+
+		// with the plugin, "auto" resolves right in every block by construction, also after a set or reset inside one,
+		// where it legitimately differs from the block's own breakpoint, so there is nothing to check
+		if ($resolved-auto-breakpoints != null) and !$jig---is-stylus-plugin-active
+			if length($breakpoint-definitions) > 1
+				$message = 'jig:breakpoint | "auto" cannot resolve inside a +breakpoint() block with several '
+				$message = $message + 'breakpoint definitions, pass the breakpoint explicitly'
+				error($message)
+
+			// without the plugin, a nested block without a name, and without a set of its own, cannot tell the
+			// surrounding breakpoint, which is the outer block's: its values go to that block's check
+			$is-handing-up = !$has-own-name and ($auto-breakpoint-before-set-for-this-block == null) and ($depth > 1)
+
+			for $resolved-auto-breakpoint in $resolved-auto-breakpoints
+				if $is-handing-up
+					$recorded = jig---record-resolved-auto-breakpoint($depth - 1, $resolved-auto-breakpoint)
+				else if $has-own-name and ($own-breakpoint != $resolved-auto-breakpoint)
+					$message = 'jig:breakpoint | "auto" resolved to "' + $resolved-auto-breakpoint + '" inside '
+					$message = $message + '+breakpoint(' + $own-breakpoint + '): Stylus evaluates the block before '
+					$message = $message + 'the mixin, so pass the breakpoint (e.g. gutter-value($breakpoint:'
+					$message = $message + $own-breakpoint + ')), call set-auto-breakpoint(' + $own-breakpoint + ') right '
+					$message = $message + 'before +breakpoint, or use the jig Stylus plugin'
+					error($message)
+				else if !$has-own-name and ($resolved-auto-breakpoint != $jig---auto-breakpoint)
+					$message = 'jig:breakpoint | "auto" resolved to "' + $resolved-auto-breakpoint + '" inside '
+					$message = $message + '+breakpoint(' + $own-breakpoint + '), which keeps the surrounding '
+					$message = $message + 'breakpoint "' + $jig---auto-breakpoint + '": pass the breakpoint '
+					$message = $message + 'explicitly, or set it with set-auto-breakpoint() right before'
+					error($message)
+
+		for $breakpoint-definition in $breakpoint-definitions
+			$query = build-breakpoint-query($breakpoint-definition)
+			$breakpoint = $breakpoint-definition[0] ? to-str($breakpoint-definition[0], $only-ident:true) : 0
+			$direction = $breakpoint-definition[1] ? to-str($breakpoint-definition[1]) : 'up'
+			$breakpoint-index = index(keys($jig---breakpoint-config), $breakpoint)
+			$print-breakpoint-index = index(keys($jig---breakpoint-config), to-str($jig---print-breakpoint))
+			$includes-print = $breakpoint == 'overwrite'
+			if $breakpoint-index != null
+				$includes-print = ($breakpoint-index <= $print-breakpoint-index) or ($direction == 'down')
+
+			// Stylus only takes a variable or a literal query after @media, no function call
+			if $query == ''
+				{block}
+			else if $includes-print
 				$media-query = s('print, screen and %s', unquote($query))
 				@media $media-query
 					{block}
@@ -274,266 +480,272 @@ breakpoint($breakpoint-definitions...)
 				@media $media-query
 					{block}
 
-		// restore initial value after mixin has been rendered
-		reset-auto-breakpoint()
+	// a set made inside this block that no block used, then the set this block used up, end here, each restoring what
+	// it replaced; a set for an outer block stays, since nested mixins run while the outer block is still evaluated
+	if $auto-breakpoint-before-set-inside-this-block != null
+		define('$jig---auto-breakpoint', $auto-breakpoint-before-set-inside-this-block, true)
+		define('$jig---auto-breakpoint-before-set-' + $depth, null, true)
+		define('$jig---auto-breakpoint-set-' + $depth, null, true)
+		define('$jig---is-auto-breakpoint-set', false, true)
+		define('$jig---auto-breakpoint-before-set', null, true)
+
+	if $auto-breakpoint-before-set-for-this-block != null
+		define('$jig---auto-breakpoint', $auto-breakpoint-before-set-for-this-block, true)
+		define('$jig---auto-breakpoint-before-set-' + ($depth - 1), null, true)
+		define('$jig---auto-breakpoint-set-' + ($depth - 1), null, true)
+		define('$jig---is-auto-breakpoint-set', false, true)
+		define('$jig---auto-breakpoint-before-set', null, true)
 
 
 
-/**
- * @namespace Breakpoints:breakpoint-value
- */
+//###[ VALUES ]#########################################################################################################
 
-/**
- * Search for a value, defined for a breakpoint, in a given hash of values.
- * The function escalates in a mobile-first manner. So we take the value for the smallest breakpoint
- * and step up the breakpoints one by one until we reach the defined breakpoint. So, if we want the
- * according value for "large", but we only have a value for "medium", we'll get the "medium" value, which,
- * in mobile-first manner, escalates upwards and is the "large" value if nothing else is defined.
- *
- * @memberof Breakpoints:breakpoint-value
- * @function
- * @name breakpoint-value
- * @alias breakpoint-value
- *
- * @param {*|Hash} $value - a hash of breakpoint-keyed map of values, or a simple value
- * @param {Literal|String} $breakpoint - either "auto" (to use the current breakpoint) or one of the defined named breakpoints
- * @returns {*|null} the breakpoint value or null if nothing was found
- * @throws error if named breakpoint is unknown
- *
- * @example
- * breakpoint-value(
- *   {
- *     'small' : 10px,
- *     'medium' : 20px
- *   },
- *   large
- * )
- *   => 20px
- */
+///
+/// @namespace Breakpoints:breakpoint-value
+///
+
+///
+/// Picks the value for a breakpoint from a hash of values per breakpoint, mobile first: a breakpoint without a value
+/// of its own inherits the value of the closest smaller one. Plain values are returned as they are.
+///
+/// @memberof Breakpoints:breakpoint-value
+/// @function
+/// @name breakpoint-value
+/// @alias breakpoint-value
+///
+/// @param {*|Hash} $value - a hash of values per breakpoint, or a plain value
+/// @param {String} [$breakpoint='auto'] - a breakpoint name, or "auto" for the current one
+/// @returns {*|null} the value for the breakpoint, or null if no breakpoint up to it has one
+/// @throws error if the breakpoint is unknown
+///
+/// @see breakpoint
+///
+/// @example
+/// breakpoint-value({'small' : 10px, 'medium' : 20px}, large)
+/// => 20px
+/// breakpoint-value(12px, large)
+/// => 12px
+///
 breakpoint-value($value, $breakpoint='auto')
 	$breakpoint = to-str($breakpoint)
 
 	if ($breakpoint != 'auto') and !($breakpoint in $jig---breakpoint-config)
-		error('jig:breakpoint-value | given breakpoint "'+$breakpoint+'" not defined')
+		error('jig:breakpoint-value | unknown breakpoint "' + $breakpoint + '"')
 
-	if type($value) == 'object'
-		$res = null
-
-		if $breakpoint == 'auto'
-			$breakpoint = get-auto-breakpoint()
-
-		for $breakpoint-name, $breakpoint-definition in $jig---breakpoint-config
-			$breakpoint-value = $value[$breakpoint-name]
-
-			if $breakpoint-value != null
-				$res = $breakpoint-value
-
-			if $breakpoint-name == $breakpoint
-				return $res
-
-		return null
-	else
+	if type($value) != 'object'
 		return $value
 
+	// get-auto-breakpoint() remembers what "auto" became inside a +breakpoint() block, for the mixin's check
+	if $breakpoint == 'auto'
+		$breakpoint = get-auto-breakpoint()
+
+	$res = null
+	for $breakpoint-name in keys($jig---breakpoint-config)
+		if $value[$breakpoint-name] != null
+			$res = $value[$breakpoint-name]
+
+		if $breakpoint-name == $breakpoint
+			return $res
+
+	return null
 
 
-/**
- * @namespace Breakpoints:attributes-for-breakpoints
- */
 
-/**
- * Renders attribute values for given attributes for defined breakpoints.
- *
- * Definitions will be rendered together if possible, minimizing the amount of media queries.
- * However, each call of this mixin will, most likely, render multiple media queries, so keep a close eye
- * on your media query structure to avoid unnecessarily doubled definitions and keep media queries to a minimum.
- * If in doubt, it might be a better idea to write the queries manually, perhaps rather using `[]` or
- * `breakpoint-value` to automatically pull values from breakpoint value hashes.
- *
- * @memberof Breakpoints:attributes-for-breakpoints
- * @function
- * @name attributes-for-breakpoints
- * @alias attributes-for-breakpoints
- *
- * @see attribute-for-breakpoints
- *
- * @param {Hash} $attributes - keys are attribute names, while values are either plain values or hashes with breakpoint name keys, providing different values per breakpoint
- * @param {Number} [$factor=null] - if a float factor is provided all values will be multiplied with this factor
- *
- * @example
- * attributes-for-breakpoints(
- *   {
- *     'font-size' : 12px,
- *     'line-height' : {
- *       'small' : 1,
- *       'large' : 1.25
- *     },
- *     'margin-top' : {
- *       'small' : 10px,
- *       'medium' : 20px
- *     }
- *   },
- *   2.0
- * )
- */
-attributes-for-breakpoints($attributes, $factor=null)
-	$attributes-for-breakpoints = {}
-	for $attribute-name, $attribute-value in $attributes
-		if type($attribute-value) != 'object'
-			if $factor == null
-				{$attribute-name} $attribute-value
-			else
-				{$attribute-name} ($factor * $attribute-value)
-		else
-			for $breakpoint-name, $breakpoint-definition in $jig---breakpoint-config
-				$breakpoint-value = $attribute-value[$breakpoint-name]
+//###[ PROPERTIES ]#####################################################################################################
+
+///
+/// @namespace Breakpoints:properties-for-breakpoints
+///
+
+///
+/// Renders properties with values per breakpoint. Plain values are rendered as they are, hashes of values per
+/// breakpoint in one media query per breakpoint, shared by all properties.
+///
+/// Every call renders its own media queries, so for many properties across many breakpoints, a hand-written
+/// breakpoint block with `breakpoint-value` keeps the CSS leaner.
+///
+/// @memberof Breakpoints:properties-for-breakpoints
+/// @function
+/// @preprocessormixin
+/// @name properties-for-breakpoints
+/// @alias properties-for-breakpoints
+///
+/// @param {Hash} $properties - property names with a plain value or a hash of values per breakpoint each
+/// @param {?Number} [$factor=null] - multiplies every value, if set
+///
+/// @see property-for-breakpoints
+/// @see breakpoint-value
+///
+/// @example
+/// properties-for-breakpoints(
+///   {
+///     'font-size' : 12px,
+///     'line-height' : {'small' : 1, 'large' : 1.25},
+///     'margin-top' : {'small' : 10px, 'medium' : 20px}
+///   },
+///   2
+/// )
+///
+properties-for-breakpoints($properties, $factor=null)
+	$properties-for-breakpoints = {}
+
+	for $property-name, $property-value in $properties
+		if type($property-value) == 'object'
+			for $breakpoint-name in keys($jig---breakpoint-config)
+				$breakpoint-value = $property-value[$breakpoint-name]
+
+				// a value given as a function call (e.g. calc()) is no null either
 				if ($breakpoint-value != null) or (type($breakpoint-value) == 'call')
-					if !($breakpoint-name in $attributes-for-breakpoints)
-						$attributes-for-breakpoints[$breakpoint-name] = {}
-					$attributes-for-breakpoints[$breakpoint-name][$attribute-name] = $breakpoint-value;
+					if !($breakpoint-name in $properties-for-breakpoints)
+						$properties-for-breakpoints[$breakpoint-name] = {}
 
-	for $breakpoint-name, $breakpoint-definition in $jig---breakpoint-config
-		$breakpoint-attributes = $attributes-for-breakpoints[$breakpoint-name]
-		if ($breakpoint-attributes != null) and (length($breakpoint-attributes) > 0)
-			+breakpoint($breakpoint-name)
-				for $attribute-name, $attribute-value in $breakpoint-attributes
-					if $factor == null
-						{$attribute-name} $attribute-value
-					else
-						{$attribute-name} ($factor * $attribute-value)
-
-
-
-/**
- * @namespace Breakpoints:attribute-for-breakpoints
- */
-
-/**
- * Renders attribute values for given attribute for defined breakpoints.
- *
- * This is the single attribute version of `attributes-for-breakpoints`.
- * Since this version does not optimize the usage of media queries, please make sure to only use this mixin,
- * if you'll definitely only have one attribute to be defined in multiple breakpoints.
- *
- * @memberof Breakpoints:attribute-for-breakpoints
- * @function
- * @name attribute-for-breakpoints
- * @alias attribute-for-breakpoints
- *
- * @see attributes-for-breakpoints
- *
- * @param {String} $attribute - the name of the attribute you want to set
- * @param {*} $value - the value to set the attribute to
- * @param {Number} [$factor=null] - if a float factor is provided the value will be multiplied with this factor
- *
- * @example
- * attribute-for-breakpoints(
- *   'line-height',
- *   {
- *     'small' : 1,
- *     'large' : 1.25
- *   },
- *   1.0
- * )
- */
-attribute-for-breakpoints($attribute, $value, $factor=null)
-	$attributes = {}
-	$attributes[to-str($attribute)] = $value
-	attributes-for-breakpoints($attributes, $factor)
-
-
-
-/**
- * @namespace Breakpoints:overwrite-breakpoint-for-attributes
- */
-
-/**
- * Use this, if you need to overwrite attribute values previously defined in (a) breakpoint(s).
- *
- * A use case might be, for example, to set a font-size to a static value in an element with a responsive,
- * breakpoint-based font-size definition.
- *
- * @memberof Breakpoints:overwrite-breakpoint-for-attributes
- * @function
- * @name overwrite-breakpoint-for-attributes
- * @alias overwrite-breakpoint-for-attributes
- *
- * @param {Hash} $attributes - keys are attribute names, while values are either plain values or hashes with breakpoint name keys, providing different values per breakpoint
- * @param {Number} [$factor=null] - if a float factor is provided all values will be multiplied with this factor
- *
- * @see overwrite-breakpoint-for-attribute
- *
- * @example
- * overwrite-breakpoint-for-attributes(
- *   {
- *     'font-size' : 12px,
- *     'line-height' : 1.25
- *     'margin-top' : 20px
- *   },
- *   2.0
- * )
- */
-overwrite-breakpoint-for-attributes($attributes, $factor=null)
-	+breakpoint('overwrite')
-		for $attribute-name, $attribute-value in $attributes
+					$properties-for-breakpoints[$breakpoint-name][$property-name] = $breakpoint-value
+		// a property without a value renders nothing, like a null declaration in Sass
+		else if type($property-value) != 'null'
 			if $factor == null
-				{$attribute-name} $attribute-value
+				{$property-name} $property-value
 			else
-				{$attribute-name} ($factor * $attribute-value)
+				{$property-name} ($factor * $property-value)
+
+	for $breakpoint-name in keys($jig---breakpoint-config)
+		$breakpoint-properties = $properties-for-breakpoints[$breakpoint-name]
+
+		if ($breakpoint-properties != null) and (length($breakpoint-properties) > 0)
+			+breakpoint($breakpoint-name)
+				for $property-name, $property-value in $breakpoint-properties
+					if $factor == null
+						{$property-name} $property-value
+					else
+						{$property-name} ($factor * $property-value)
 
 
 
-/**
- * @namespace Breakpoints:overwrite-breakpoint-for-attribute
- */
+///
+/// @namespace Breakpoints:property-for-breakpoints
+///
 
-/**
- * Use this, if you need to overwrite an attribut value previously defined in (a) breakpoint(s).
- *
- * A use case might be, for example, to set a font-size to a static value in an element with a responsive,
- * breakpoint-based font-size definition.
- *
- * @memberof Breakpoints:overwrite-breakpoint-for-attribute
- * @function
- * @name overwrite-breakpoint-for-attribute
- * @alias overwrite-breakpoint-for-attribute
- *
- * @see overwrite-breakpoint-for-attributes
- *
- * @param {String} $attribute - the name of the attribute you want to set
- * @param {*} $value - the value to set the attribute to
- * @param {Number} [$factor=null] - if a float factor is provided the value will be multiplied with this factor
- *
- * @example
- * overwrite-breakpoint-for-attribute(font-size, 12px, 2.0)
- */
-overwrite-breakpoint-for-attribute($attribute, $value, $factor=null)
-	$attributes = {}
-	$attributes[to-str($attribute)] = $value
-	overwrite-breakpoint-for-attributes($attributes, $factor)
+///
+/// Renders one property with values per breakpoint, the single-property version of `properties-for-breakpoints`.
+/// Several properties with values for the same breakpoints are better off in one `properties-for-breakpoints` call,
+/// which shares the media queries.
+///
+/// @memberof Breakpoints:property-for-breakpoints
+/// @function
+/// @preprocessormixin
+/// @name property-for-breakpoints
+/// @alias property-for-breakpoints
+///
+/// @param {String} $property - the property name
+/// @param {*|Hash} $value - a plain value or a hash of values per breakpoint
+/// @param {?Number} [$factor=null] - multiplies every value, if set
+///
+/// @see properties-for-breakpoints
+///
+/// @example
+/// property-for-breakpoints('line-height', {'small' : 1, 'large' : 1.25})
+///
+property-for-breakpoints($property, $value, $factor=null)
+	$properties = {}
+	$properties[to-str($property)] = $value
+	properties-for-breakpoints($properties, $factor)
 
 
 
-/**
- * @namespace Breakpoints:overwrite-breakpoint
- */
+//###[ OVERWRITES ]#####################################################################################################
 
-/**
- * Use this, if you need to overwrite something previously defined in (a) breakpoint(s).
- *
- * A use case might be, for example, to redefine something statically in an override situation, which has
- * been defined responsively before.
- *
- * @memberof Breakpoints:overwrite-breakpoint
- * @function
- * @name overwrite-breakpoint
- * @alias overwrite-breakpoint
- *
- * @example
- * +overwrite-breakpoint()
- *   font-size 12xp
- *   margin-top 20px
- */
+///
+/// @namespace Breakpoints:overwrite-breakpoint-for-properties
+///
+
+///
+/// Renders properties that win over values set per breakpoint before, e.g. to pin a responsive font size to one
+/// value in a special case. The values land in a media query that always matches (print included), which beats the
+/// earlier breakpoint queries by source order.
+///
+/// @memberof Breakpoints:overwrite-breakpoint-for-properties
+/// @function
+/// @preprocessormixin
+/// @name overwrite-breakpoint-for-properties
+/// @alias overwrite-breakpoint-for-properties
+///
+/// @param {Hash} $properties - property names with their plain values
+/// @param {?Number} [$factor=null] - multiplies every value, if set
+///
+/// @see overwrite-breakpoint-for-property
+/// @see overwrite-breakpoint
+///
+/// @example
+/// overwrite-breakpoint-for-properties(
+///   {
+///     'font-size' : 12px,
+///     'line-height' : 1.25,
+///     'margin-top' : 20px
+///   },
+///   2
+/// )
+///
+overwrite-breakpoint-for-properties($properties, $factor=null)
+	+breakpoint('overwrite')
+		for $property-name, $property-value in $properties
+			if $factor == null
+				{$property-name} $property-value
+			else
+				{$property-name} ($factor * $property-value)
+
+
+
+///
+/// @namespace Breakpoints:overwrite-breakpoint-for-property
+///
+
+///
+/// Renders one property that wins over values set per breakpoint before, the single-property version of
+/// `overwrite-breakpoint-for-properties`.
+///
+/// @memberof Breakpoints:overwrite-breakpoint-for-property
+/// @function
+/// @preprocessormixin
+/// @name overwrite-breakpoint-for-property
+/// @alias overwrite-breakpoint-for-property
+///
+/// @param {String} $property - the property name
+/// @param {*} $value - the value
+/// @param {?Number} [$factor=null] - multiplies the value, if set
+///
+/// @see overwrite-breakpoint-for-properties
+///
+/// @example
+/// overwrite-breakpoint-for-property(font-size, 12px, 2)
+/// => @media print, screen and (min-width: 0){ font-size: 24px; }
+///
+overwrite-breakpoint-for-property($property, $value, $factor=null)
+	$properties = {}
+	$properties[to-str($property)] = $value
+	overwrite-breakpoint-for-properties($properties, $factor)
+
+
+
+///
+/// @namespace Breakpoints:overwrite-breakpoint
+///
+
+///
+/// Wraps its block in a media query that always matches (print included), so it wins over anything set per
+/// breakpoint before, by source order.
+///
+/// @memberof Breakpoints:overwrite-breakpoint
+/// @function
+/// @preprocessormixin
+/// @name overwrite-breakpoint
+/// @alias overwrite-breakpoint
+///
+/// @see overwrite-breakpoint-for-properties
+///
+/// @example
+/// +overwrite-breakpoint()
+///   font-size 12px
+///   margin-top 20px
+///
 overwrite-breakpoint()
 	+breakpoint('overwrite')
 		{block}
