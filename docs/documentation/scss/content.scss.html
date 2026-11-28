@@ -2,15 +2,33 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>JSDoc: Source: content.scss</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>jig reference: Source: content.scss</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32x32.png">
+
+    <!-- the site's look on the site's tokens, compiled from docs/site/jsdoc.scss by `make build` -->
+    <link rel="stylesheet" href="../../assets/css/jsdoc.css">
+
+    <!--
+        applies the theme chosen on the site before the first paint, the same as the site's early-theme partial;
+        embedded in the reference page, that page sets the theme from then on
+    -->
+    <script>
+        try {
+            var theme = window.localStorage.getItem('jig.site.theme');
+            if( (theme === 'light') || (theme === 'dark') ){
+                document.documentElement.dataset.theme = theme;
+            }
+        } catch( error ){
+            // no storage, no stored theme
+        }
+    </script>
 
     <script src="scripts/prettify/prettify.js"> </script>
     <script src="scripts/prettify/lang-css.js"> </script>
-    <!--[if lt IE 9]>
-      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
-    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
 </head>
 
 <body>
@@ -62,14 +80,15 @@
 ///
 /// Makes the element a content holder: it keeps to the configured min and max content widths and keeps its content
 /// away from the viewport edges with the configured padding per breakpoint. The content widths exclude the padding:
-/// a padded holder adds its padding on both sides, an unpadded one keeps exactly the content widths. Widths and
-/// paddings only render if they are configured.
+/// a padded holder adds the padding of the breakpoint at hand on both sides, so its content is never wider than the
+/// max content width at any breakpoint, and an unpadded one keeps exactly the content widths. Widths and paddings
+/// only render if they are configured.
 ///
 /// The usual frame for everything on a page that should not grow endlessly wide, and often a grid container at the
-/// same time.
+/// same time. It assumes `box-sizing: border-box`, since it counts its padding into the widths it sets.
 ///
-/// With `'vars' : true` in the jig config, the padding references the CSS var of `define-vars()` instead of rendering
-/// media queries.
+/// With `'vars' : true` in the jig config, the padding references the CSS var of `define-vars()`, and the max width a
+/// `calc()` on it, instead of rendering media queries.
 ///
 /// @memberof Content:content-holder
 /// @function
@@ -91,16 +110,14 @@
 /// => only min and max widths
 ///
 @mixin content-holder($padded:true, $centered:false){
-	$breakpoint-names: map.keys($jig---breakpoint-config);
-	$smallest-breakpoint: list.nth($breakpoint-names, 1);
-	$largest-breakpoint: list.nth($breakpoint-names, -1);
+	$smallest-breakpoint: list.nth(map.keys($jig---breakpoint-config), 1);
 	$min-width: content-width-value('min');
 	$max-width: content-width-value('max');
 	$content-padding: map.get($jig---content-config, 'padding');
 	$has-padding: $padded and ($content-padding != null);
 
-	// a padded holder makes room for its padding on both sides; a breakpoint without padding of its own (the padding
-	// may start at a larger one) adds nothing
+	// a padded holder makes room for its padding on both sides; the min width only matters below it, so at the
+	// smallest breakpoint, and a breakpoint without padding of its own (it may start at a larger one) adds nothing
 	@if $min-width != null {
 		@if $has-padding {
 			$min-width: $min-width
@@ -110,30 +127,49 @@
 		min-width: $min-width;
 	}
 
-	@if $max-width != null {
-		@if $has-padding {
-			$max-width: $max-width
-				+ (2 * (breakpoints.breakpoint-value($content-padding, $largest-breakpoint) or 0));
-		}
-
-		max-width: $max-width;
-	}
-
 	@if $centered {
 		margin-right: auto;
 		margin-left: auto;
 	}
 
-	@if $padded {
-		@if ($content-padding != null) and $jig---vars {
-			padding-left: content-padding-var();
-			padding-right: content-padding-var();
-		} @else if $content-padding != null {
-			@include breakpoints.properties-for-breakpoints((
-				'padding-left' : $content-padding,
-				'padding-right' : $content-padding
-			));
+	// The max width makes room for the padding of the breakpoint at hand, so the content never gets wider than the
+	// configured max content width: with vars by calc() on the padding var, otherwise per breakpoint, sharing the
+	// padding's media queries.
+	@if not $has-padding {
+		@if $max-width != null {
+			max-width: $max-width;
 		}
+	} @else if $jig---vars {
+		@if $max-width != null {
+			max-width: calc(#{$max-width} + 2 * #{content-padding-var()});
+		}
+
+		padding-left: content-padding-var();
+		padding-right: content-padding-var();
+	} @else {
+		$properties: ();
+
+		@if $max-width != null {
+			$max-widths: null;
+
+			@if meta.type-of($content-padding) == 'map' {
+				// below the first breakpoint with padding, there is none to make room for
+				$max-widths: ($smallest-breakpoint : $max-width);
+
+				@each $breakpoint-name, $padding in $content-padding {
+					$max-widths: map.merge($max-widths, ($breakpoint-name : $max-width + (2 * $padding)));
+				}
+			} @else {
+				$max-widths: $max-width + (2 * $content-padding);
+			}
+
+			$properties: ('max-width' : $max-widths);
+		}
+
+		@include breakpoints.properties-for-breakpoints(map.merge($properties, (
+			'padding-left' : $content-padding,
+			'padding-right' : $content-padding
+		)));
 	}
 }
 
@@ -307,10 +343,19 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Nov 27 2026 22:57:02 GMT+0000 (Coordinated Universal Time)
+    Generated by <a href="https://github.com/jsdoc/jsdoc" rel="noopener">JSDoc 4.0.5</a>
 </footer>
 
-<script> prettyPrint(); </script>
+<script>
+    prettyPrint();
+
+    // marks the page in the navigation, which jsdoc renders the same for every page
+    document.querySelectorAll('nav a').forEach(function(link){
+        if( link.pathname === window.location.pathname ){
+            link.setAttribute('aria-current', 'page');
+        }
+    });
+</script>
 <script src="scripts/linenumber.js"> </script>
 </body>
 </html>

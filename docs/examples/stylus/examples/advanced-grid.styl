@@ -1,0 +1,148 @@
+//
+// ~ADVANCED GRID~
+//
+// Row spans, explicit starts and ends, item alignments, reordering, responsive spacing, and grid items that overlap or
+// leave their cell through widths and transforms.
+//
+
+
+
+.advanced-grid
+	content-holder($centered:true)
+
+	// on the holder, not the grid: the grid's padding shorthand in its breakpoint blocks would override a padding-top
+	// declared next to them in Stylus, which writes declarations before nested blocks (Sass keeps source order)
+	spacing-based-property(padding-top, 'xxl')
+
+
+
+	> .grid
+		grid-container()
+
+		padding gutter-value()
+
+		set-auto-breakpoint(medium)
+		+breakpoint()
+			padding gutter-value()
+
+		set-auto-breakpoint(large)
+		+breakpoint()
+			padding gutter-value()
+
+
+
+		> .tile
+			&:nth-of-type(odd)
+				grid-item(4)
+				grid-item-align(null, end)
+
+				height gutter-value($direction:'vertical') * 2.5
+
+			&:nth-of-type(even)
+				grid-item(4)
+
+				height 75px
+
+			&:first-of-type
+				grid-item($span:4, $row-span:2)
+				grid-item-align($vertical:full)
+
+				height auto
+
+
+
+		+breakpoint(xsmall only)
+			> .tile:nth-of-type(3)
+				background-color var(--highlight)
+
+
+
+		set-auto-breakpoint(medium)
+		+breakpoint()
+			> .tile
+				&:nth-of-type(1)
+					grid-item(4)
+					order 5
+
+					width 50%
+					height gutter-value() * 3
+
+				&:nth-of-type(2)
+					grid-item($start:8, $end:12)
+					order 4
+
+					height 80px
+
+				&:nth-of-type(3)
+					grid-item($start:6, $span:2)
+					grid-item-align(full, center)
+					order 3
+
+					height 60px
+
+				&:nth-of-type(4)
+					grid-item(8, $row-start:1, $row-end:3)
+					grid-item-align('right', $vertical:'full')
+					order 2
+
+					width 50%
+					height auto
+
+				&:nth-of-type(5)
+					grid-item(4)
+					grid-item-align(left, top)
+					order 1
+					z-index 1
+
+					width 200%
+					height 55px
+
+					background-color var(--highlight)
+
+					transform rotate(10deg)
+
+
+
+		+breakpoint(large)
+			> .tile
+				&:nth-of-type(1)
+					grid-item($start:0, $span:4, $row-start:0, $row-span:1)
+					grid-item-align($vertical:full)
+					order 1
+
+					width auto
+					height 10vh
+
+				&:nth-of-type(2)
+					grid-item($start:4, $end:8, $row-start:0, $row-span:2)
+					grid-item-align($vertical:full)
+					order 2
+
+					height auto
+
+				&:nth-of-type(3)
+					grid-item($start:8, $span:4, $row-start:0, $row-span:3)
+					grid-item-align($vertical:full)
+					order 3
+
+					height auto
+
+				&:nth-of-type(4)
+					grid-item($start:0, $span:4, $row-start:1, $row-end:2)
+					grid-item-align(right, center)
+					order 4
+
+					width 100px
+					height 10vh
+
+				&:nth-of-type(5)
+					grid-item(6)
+					grid-item-align(stretch)
+					order 5
+
+					width auto
+					height 20vh
+
+					background-color var(--tile)
+
+					transform none

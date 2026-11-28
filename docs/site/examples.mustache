@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+{{{generatedNotice}}}
+{{!
+	The examples page: a short explanation, the toolbar, the resizable frame showing the examples list (frame.html),
+	and the source panel. Without JS, the frame fills the space and shows every rendering and source itself; the
+	controls stay hidden.
+}}
+
+<html lang="en">
+	<head>
+		{{> site-head}}
+		<meta name="description" content="jig's grid examples, rendered by every implementation: SCSS, legacy SCSS, Stylus and Stylus with jig's plugin, with SCSS/Stylus variables and with CSS vars, at any width."/>
+
+		<title>Examples · jig</title>
+
+		<script src="{{assetsPath}}js/examples-page.js" type="module"></script>
+	</head>
+
+	<body class="examples-page">
+		{{> site-header}}
+
+		<details class="examples-intro" open>
+			<summary>How this page works</summary>
+			<div class="text">
+				<p>
+					Each example is written in four implementations, SCSS, legacy SCSS, Stylus and Stylus with jig's
+					plugin, and in each of them twice. "SCSS/Stylus vars" uses the preprocessor's variables: jig's values
+					are compiled into the CSS, with a media query wherever they change. "CSS vars" switches on jig's CSS
+					vars instead, defined once and resolved by the browser. All eight compile to the same layout. Switch between them with the buttons, or the keys <kbd>1</kbd> to
+					<kbd>{{implementationCount}}</kbd> for the implementations, and the part of the example you are
+					looking at stays exactly where it is, so any difference would jump out.
+				</p>
+				<p>
+					The frame is a viewport of its own: the examples' media queries respond to its width, not to your
+					window's. Pick a breakpoint, or drag either edge to resize it around its centre. "Columns" draws the
+					grid's tracks behind every example, "Source" shows the file behind the rendering in view.
+				</p>
+				<p>
+					Red tiles are worth a look while resizing. A breakpoint block applies from its breakpoint up by
+					default; <code>down</code> and <code>only</code> limit it to a range that ends again. Tile 3 of the
+					Basic Grid is red only within <code>medium down</code>, tile 3 of the Advanced Grid only within
+					<code>xsmall only</code>. Tile 5 of the Advanced Grid is red at medium, where it leaves its cell on
+					purpose, twice as wide and rotated.
+				</p>
+			</div>
+		</details>
+
+		<div class="examples-toolbar">
+			<nav class="section-nav" aria-label="Examples">
+				{{#examples}}
+				<a href="./frame.html#{{name}}" target="examples-frame" data-example="{{name}}">{{title}}</a>
+				{{/examples}}
+			</nav>
+
+			<div class="controls">
+				<div class="implementation-switcher" role="group" aria-label="Implementation" hidden>
+					{{#implementations}}
+					<button type="button" data-implementation="{{name}}" aria-pressed="false" aria-keyshortcuts="{{key}}"><kbd>{{key}}</kbd>{{label}}</button>
+					{{/implementations}}
+				</div>
+
+				<div class="mode-switcher" role="group" aria-label="Mode" hidden>
+					{{#modes}}
+					<button type="button" data-mode="{{name}}" aria-pressed="false">{{label}}</button>
+					{{/modes}}
+				</div>
+
+				<div class="width-switcher" role="group" aria-label="Frame width" hidden>
+					<button type="button" data-width="fit" aria-pressed="false">fit</button>
+					{{#breakpoints}}
+					<button type="button" data-width="{{presetWidthPx}}" data-breakpoint="{{name}}" data-breakpoint-width="{{widthPx}}" aria-pressed="false" title="{{presetDescription}}">{{name}}</button>
+					{{/breakpoints}}
+				</div>
+
+				<p class="width-readout" aria-live="polite" hidden></p>
+
+				<div class="view-toggles" hidden>
+					<button class="guides-toggle" type="button" aria-pressed="true">Columns</button>
+					<button class="source-toggle" type="button" aria-pressed="false">Source</button>
+				</div>
+			</div>
+		</div>
+
+		<main class="workspace">
+			<div class="stage">
+				<div class="viewport">
+					<div class="handle" data-edge="start" role="separator" aria-orientation="vertical" aria-label="Frame width, arrow keys to change" aria-valuemin="240" aria-valuemax="3840" tabindex="0" hidden></div>
+					<iframe class="frame" name="examples-frame" src="./frame.html" title="Examples, rendered"></iframe>
+					<div class="handle" data-edge="end" role="separator" aria-orientation="vertical" aria-label="Frame width, arrow keys to change" aria-valuemin="240" aria-valuemax="3840" tabindex="0" hidden></div>
+				</div>
+				<div class="drag-shield" hidden></div>
+			</div>
+
+			<aside class="source-panel" aria-label="Source of the example in view" hidden></aside>
+		</main>
+	</body>
+</html>

@@ -1,0 +1,582 @@
+//
+// ~JSDOC~
+//
+// The look of the jsdoc references in docs/documentation/, on the site's tokens, so they blend into the reference
+// page's frame and follow its theme. jsdoc/templates/default/tmpl/layout.tmpl links the compiled stylesheet; the
+// markup is jsdoc's own (#main, nav, .details, .params, prettify's token classes), which is why this file styles IDs
+// and bare elements, against the site's usual rules.
+//
+
+
+
+//###[ IMPORTS ]########################################################################################################
+
+@use '../examples/scss/defines';
+@use 'jig' as * with ($JIG_CONFIG : defines.$JIG_CONFIG);
+@use 'tokens';
+
+
+
+//###[ CONSTANTS ]######################################################################################################
+
+$FONT_STACK: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$MONO_FONT_STACK: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+
+
+//###[ THEME ]##########################################################################################################
+
+@include tokens.render-theme();
+
+
+
+//###[ BASE ]###########################################################################################################
+
+html {
+	box-sizing: border-box;
+}
+
+
+
+*,
+*::before,
+*::after {
+	box-sizing: inherit;
+}
+
+
+
+body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+
+	margin: 0;
+
+	color: var(--text);
+	font-family: $FONT_STACK;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+
+	background-color: var(--page);
+
+	// the navigation as a column of its own, beside the page, scrolling on its own
+	@include breakpoint(medium){
+		grid-template-columns: 17rem minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+	}
+}
+
+
+
+a {
+	color: var(--accent-text);
+	text-decoration: none;
+}
+
+
+
+a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+
+
+code,
+pre,
+tt,
+kbd,
+samp {
+	font-family: $MONO_FONT_STACK;
+	font-size: 0.875em;
+}
+
+
+
+:not(pre) > code {
+	padding: 0.05em 0.3em;
+	border-radius: 3px;
+
+	background-color: var(--code);
+}
+
+
+
+img {
+	max-width: 100%;
+}
+
+
+
+::selection {
+	background-color: var(--accent-soft);
+}
+
+
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+
+
+.clear {
+	display: none;
+}
+
+
+
+//###[ NAVIGATION ]#####################################################################################################
+
+nav {
+	padding: 1rem 1.25rem;
+	border-bottom: 1px solid var(--line);
+
+	font-size: 0.8125rem;
+
+	background-color: var(--panel);
+
+	> h2 {
+		margin: 0 0 0.5rem 0;
+
+		font-size: 1rem;
+	}
+
+	> h3 {
+		margin: 1rem 0 0.25rem 0;
+
+		color: var(--muted);
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	> ul {
+		margin: 0;
+		padding: 0;
+
+		list-style: none;
+	}
+
+	> ul > li > a {
+		display: block;
+
+		padding: 0.1rem 0;
+
+		color: var(--text);
+		font-family: $MONO_FONT_STACK;
+		font-size: 0.75rem;
+	}
+
+	// the module heads (Grid, Spacing …) above their members
+	> ul > li.namespace-member {
+		margin-top: 0.6rem;
+	}
+
+	> ul > li.namespace-member > a {
+		color: var(--muted);
+		font-family: $FONT_STACK;
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	> ul > li.namespace {
+		padding-left: 0.6rem;
+		border-left: 1px solid var(--line);
+	}
+
+	> ul > li > a[aria-current='page'] {
+		color: var(--accent-text);
+	}
+
+	@include breakpoint(medium){
+		grid-column: 1;
+		grid-row: 1 / span 2;
+
+		position: sticky;
+		top: 0;
+
+		height: 100vh;
+		border-right: 1px solid var(--line);
+		border-bottom: 0;
+
+		overflow-y: auto;
+	}
+}
+
+
+
+//###[ MAIN ]###########################################################################################################
+
+#main {
+	min-width: 0;
+	padding: 1.5rem 1.25rem 2rem 1.25rem;
+
+	@include breakpoint(medium){
+		grid-column: 2;
+		grid-row: 1;
+
+		max-width: 64rem;
+		padding: 2rem 2.5rem 3rem 2.5rem;
+	}
+}
+
+
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	line-height: 1.25;
+}
+
+
+
+h1.page-title {
+	margin: 0 0 1.5rem 0;
+
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+
+
+// the readme on the home page brings its own logo and title
+#main article > p > img[src$='jig.png'] {
+	display: block;
+
+	width: 12rem;
+
+	filter: var(--logo-filter);
+	mix-blend-mode: var(--logo-blend);
+}
+
+
+
+#main article > h1 {
+	margin: 0 0 1rem 0;
+
+	font-size: 2.5rem;
+	letter-spacing: -0.02em;
+}
+
+
+
+#main article > h2 {
+	margin: 2.5rem 0 0.75rem 0;
+	padding-bottom: 0.4rem;
+	border-bottom: 1px solid var(--line);
+
+	font-size: 1.375rem;
+}
+
+
+
+#main article > h3 {
+	margin: 1.75rem 0 0.5rem 0;
+
+	font-size: 1.125rem;
+}
+
+
+
+#main article blockquote {
+	margin: 1rem 0;
+	padding: 0.25rem 1rem;
+	border-left: 3px solid var(--accent);
+
+	color: var(--muted);
+}
+
+
+
+section > header > h2 {
+	margin: 0 0 1rem 0;
+
+	font-size: 2rem;
+	letter-spacing: -0.01em;
+}
+
+
+
+.subsection-title {
+	margin: 2rem 0 0.75rem 0;
+
+	color: var(--muted);
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+
+
+// a member's signature: the card everything else of the member follows
+h4.name {
+	margin: 1.5rem 0 0.75rem 0;
+	padding: 0.75rem 1rem;
+	border-left: 3px solid var(--accent);
+	border-radius: 0 6px 6px 0;
+
+	font-family: $MONO_FONT_STACK;
+	font-size: 1rem;
+	font-weight: 600;
+
+	background-color: var(--raised);
+}
+
+
+
+.signature,
+.type-signature {
+	font-weight: 400;
+}
+
+
+
+.type-signature,
+.signature-attributes {
+	color: var(--muted);
+}
+
+
+
+.signature-attributes {
+	font-size: 0.7em;
+	font-style: italic;
+}
+
+
+
+// marks preprocessor mixins, see jsdoc/plugins/preprocessor-mixin
+.mixin-badge {
+	display: inline-block;
+	vertical-align: middle;
+
+	margin-right: 0.35em;
+	padding: 0.1em 0.45em;
+	border-radius: 3px;
+
+	color: var(--on-accent);
+	font-family: $FONT_STACK;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+
+	background-color: var(--accent-strong);
+}
+
+
+
+.description {
+	margin: 0.75rem 0;
+}
+
+
+
+h5 {
+	margin: 1.25rem 0 0.5rem 0;
+
+	font-size: 0.875rem;
+}
+
+
+
+.variation {
+	display: none;
+}
+
+
+
+//###[ TABLES AND DETAILS ]#############################################################################################
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+
+	font-size: 0.875rem;
+}
+
+
+
+th,
+td {
+	padding: 0.4rem 0.6rem;
+	border-bottom: 1px solid var(--line);
+
+	text-align: left;
+	vertical-align: top;
+}
+
+
+
+thead th {
+	border-bottom: 2px solid var(--line-strong);
+
+	color: var(--muted);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+
+
+td.name > code {
+	padding: 0;
+
+	font-weight: 600;
+
+	background-color: transparent;
+}
+
+
+
+td.attributes,
+td.default,
+td.type {
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+
+
+td.description > p {
+	margin: 0;
+}
+
+
+
+.details {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 0.25rem 1rem;
+
+	margin: 1rem 0;
+
+	font-size: 0.8125rem;
+
+	> dt {
+		color: var(--muted);
+		font-weight: 600;
+	}
+
+	> dd {
+		margin: 0;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+
+		list-style: none;
+	}
+}
+
+
+
+//###[ CODE ]###########################################################################################################
+
+pre.prettyprint {
+	margin: 0.5rem 0 1rem 0;
+	padding: 0.9rem 1rem;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+
+	overflow-x: auto;
+
+	line-height: 1.55;
+	tab-size: 4;
+
+	background-color: var(--code);
+
+	> code {
+		font-size: 0.8125rem;
+	}
+}
+
+
+
+// the source pages number their lines
+pre.prettyprint.linenums {
+	padding-left: 3.5rem;
+
+	> ol {
+		margin: 0;
+		padding: 0;
+
+		color: var(--muted);
+	}
+
+	> ol > li {
+		padding-left: 0.75rem;
+		border-left: 1px solid var(--line);
+	}
+
+	> ol > li.selected,
+	> ol > li.selected * {
+		background-color: var(--accent-soft);
+	}
+}
+
+
+
+// prettify's tokens
+.prettyprint {
+	.pln,
+	.pun,
+	.opn,
+	.clo {
+		color: var(--text);
+	}
+
+	.com {
+		color: var(--code-comment);
+	}
+
+	.kwd,
+	.tag,
+	.dec {
+		color: var(--code-keyword);
+	}
+
+	.str,
+	.atv {
+		color: var(--code-string);
+	}
+
+	.lit,
+	.typ,
+	.atn,
+	.var,
+	.fun {
+		color: var(--code-value);
+	}
+}
+
+
+
+//###[ FOOTER ]#########################################################################################################
+
+footer {
+	padding: 1rem 1.25rem 2rem 1.25rem;
+
+	color: var(--muted);
+	font-size: 0.75rem;
+
+	@include breakpoint(medium){
+		grid-column: 2;
+		grid-row: 2;
+
+		align-self: end;
+
+		padding-right: 2.5rem;
+		padding-left: 2.5rem;
+	}
+}

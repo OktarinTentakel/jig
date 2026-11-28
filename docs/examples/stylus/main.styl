@@ -1,3 +1,20 @@
+//
+// ~EXAMPLES: STYLUS~
+//
+// Imports every example into this implementation's scope class, so the compiled stylesheets of all implementations
+// can share one page and each only styles its own renderings. Compiled without the plugin: the examples set auto
+// breakpoints explicitly, and jig's guard checks them.
+//
+
+
+
 @require 'defines'
 @require 'jig'
-@require 'examples'
+
+
+
+.implementation-stylus
+	@import 'examples/basic-grid'
+	@import 'examples/advanced-grid'
+	@import 'examples/real-world-grid'
+	@import 'examples/editorial-grid'

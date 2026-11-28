@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+{{{generatedNotice}}}
+{{!
+	The examples list, shown inside the examples page's resizable frame, so media queries see the frame's width.
+	Opened on its own, or without JS, it is a complete page: every rendering and every source, one after the other.
+	The examples page marks the frame as embedded and moves the sources into its own panel.
+}}
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
+		<meta name="color-scheme" content="light dark"/>
+
+		<title>jig examples, rendered by every implementation</title>
+
+		<link rel="icon" type="image/png" sizes="32x32" href="{{assetsPath}}img/favicon-32x32.png"/>
+
+		<link rel="stylesheet" href="{{assetsPath}}css/normalize.css"/>
+		<link rel="stylesheet" href="{{assetsPath}}css/site.css"/>
+		{{#variants}}
+		<link rel="stylesheet" href="{{assetsPath}}css/{{name}}.css"/>
+		{{/variants}}
+
+		{{> early-theme}}
+	</head>
+
+	<body class="examples-frame">
+		<main>
+			{{#examples}}
+			<section class="example" id="{{name}}" aria-labelledby="{{name}}-title">
+				<header class="head">
+					<h2 id="{{name}}-title">{{title}}</h2>
+					<p>{{{description}}}</p>
+				</header>
+
+				<div class="renderings">
+					{{#renderings}}
+					<div class="rendering implementation-{{name}}" data-implementation="{{implementationName}}" data-mode="{{modeName}}">
+						<p class="label">Rendered by {{label}}</p>
+{{{markup}}}
+					</div>
+					{{/renderings}}
+				</div>
+
+				<details class="sources">
+					<summary>Source</summary>
+					{{#sources}}
+					<figure class="source" data-implementation="{{implementationName}}" data-mode="{{modeName}}">
+						<figcaption><a href="{{repositoryUrl}}" rel="noopener" target="_blank">{{path}}</a></figcaption>
+						<pre><code class="hljs language-{{language}}">{{{code}}}</code></pre>
+					</figure>
+					{{/sources}}
+				</details>
+			</section>
+			{{/examples}}
+		</main>
+	</body>
+</html>

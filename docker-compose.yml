@@ -26,5 +26,6 @@ services:
          - PORT=8443
          - PUBLIC_PORT=${PORT:-443}
          - PROTOCOL=https
-      # the start script reads HOST, PORT, PUBLIC_PORT and PROTOCOL from the environment above
-      command: npm run start
+      # the start script reads HOST, PORT, PUBLIC_PORT and PROTOCOL from the environment above; silent, so npm adds
+      # neither its script header nor a failure report when Ctrl+C stops the server
+      command: npm run --silent start

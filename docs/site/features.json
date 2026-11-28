@@ -1,0 +1,38 @@
+[
+	{
+		"title" : "Grid",
+		"description" : "Containers with any number of columns and gutters per breakpoint. Items by span, start and end, over several rows if needed, and aligned inside their cells.",
+		"page" : "Grid.html",
+		"linkLabel" : "grid-container, grid-item, grid-item-align"
+	},
+	{
+		"title" : "Breakpoints",
+		"description" : "Named breakpoints as media queries in em, with <code>up</code>, <code>down</code> and <code>only</code> ranges and print included. Values for every breakpoint in one call, and overrides that win at all of them.",
+		"page" : "Breakpoints.html",
+		"linkLabel" : "breakpoint, property-for-breakpoints, overwrite-breakpoint"
+	},
+	{
+		"title" : "Content",
+		"description" : "Content holders that keep to a min and max width, with a padding per breakpoint that keeps the content off the viewport's edges, centred if you like.",
+		"page" : "Content.html",
+		"linkLabel" : "content-holder, content-padding-value"
+	},
+	{
+		"title" : "Spacing",
+		"description" : "Named spacing sizes that grow with the viewport, as numbers for your own maths or as properties rendered for every breakpoint at once.",
+		"page" : "Spacing.html",
+		"linkLabel" : "spacing-value, spacing-based-property"
+	},
+	{
+		"title" : "CSS Vars",
+		"description" : "Switch on <code>'vars' : true</code> and jig defines its responsive values as CSS vars once. Gutters, paddings and spacings then follow the breakpoint by themselves and can be overridden per element.",
+		"page" : "Vars.html",
+		"linkLabel" : "define-vars, gutter-var, spacing-var"
+	},
+	{
+		"title" : "Utilities",
+		"description" : "The helpers the rest is built on, at your service as well: unit conversion, unit stripping, map and string helpers.",
+		"page" : "Util.html",
+		"linkLabel" : "to-rem, to-em, strip-unit"
+	}
+]

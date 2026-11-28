@@ -1,0 +1,37 @@
+@use 'jig' as * with ($JIG_CONFIG : (
+	'breakpoints' : (
+		'small' : 0,
+		'medium' : 768px,
+		'large' : 1280px
+	),
+	'grid' : (
+		'columns' : 12,
+		'gutters' : (
+			'horizontal' : ('small' : 20px, 'large' : 40px),
+			'vertical' : 20px
+		)
+	),
+	'content' : (
+		'padding' : ('small' : 20px, 'medium' : 40px),
+		'max-width' : 1200px
+	)
+));
+
+
+
+.teasers {
+	@include content-holder($centered:true);
+	@include grid-container();
+
+	> .teaser {
+		@include grid-item(12);
+
+		@include breakpoint(medium){
+			@include grid-item(6);
+		}
+
+		@include breakpoint(large){
+			@include grid-item(4);
+		}
+	}
+}

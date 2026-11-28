@@ -1,5 +1,23 @@
-@use 'examples';
+//
+// ~EXAMPLES: SCSS~
+//
+// Loads every example into this implementation's scope class, so the compiled stylesheets of all implementations can
+// share one page and each only styles its own renderings. Examples use jig without configuring it again: the module
+// is configured once, here.
+//
 
 
 
-@include examples.render();
+@use 'sass:meta';
+
+@use 'defines';
+@use 'jig' with ($JIG_CONFIG : defines.$JIG_CONFIG);
+
+
+
+.implementation-scss {
+	@include meta.load-css('examples/basic-grid');
+	@include meta.load-css('examples/advanced-grid');
+	@include meta.load-css('examples/real-world-grid');
+	@include meta.load-css('examples/editorial-grid');
+}

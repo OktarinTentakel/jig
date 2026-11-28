@@ -1,0 +1,154 @@
+//
+// ~REAL WORLD GRID, CSS VARS~
+//
+// The page layout with `'vars' : true`: the breakouts follow the gutter through gutter-var() with a negative factor,
+// so the stage and the footer need no breakpoint blocks for their margins any more. What follows the breakpoint is a
+// var; a value that must stay put at wider breakpoints is a real number with its breakpoint named.
+//
+
+
+
+.real-world-grid {
+	@include content-holder($centered:true);
+
+
+
+	> .grid {
+		@include grid-container();
+
+		padding: gutter-var();
+
+		font-size: base-font-size-value() * 1.5;
+	}
+
+
+
+	> .grid > .stage {
+		@include grid-item(12);
+		order: 1;
+
+		margin: gutter-var($factor:-1);
+		margin-bottom: 0;
+
+		@include spacing-based-property(height, 'xxl', 3);
+
+		@include breakpoint(medium){
+			margin-bottom: gutter-var('vertical', -3);
+		}
+	}
+
+
+
+	> .grid > .navbar {
+		@include grid-item(12);
+		order: 2;
+
+		@include breakpoint(medium){
+			@include grid-item(4, $row-span:2);
+			order: 3;
+		}
+
+		@include breakpoint(large){
+			@include grid-item(3);
+		}
+	}
+
+
+
+	> .grid > .content {
+		@include grid-item();
+		@include grid-container();
+		order: 2;
+
+		> .text {
+			@include grid-item(12);
+
+			height: spacing-var('md', 10);
+		}
+
+		> .teaser {
+			@include grid-item(12);
+
+			height: 100px;
+		}
+
+		> .teaser + .teaser {
+			margin-top: gutter-var('vertical', -1);
+		}
+
+
+
+		@include breakpoint(medium){
+			@include grid-item($start:0, $span:8);
+
+			> .text {
+				height: spacing-var('md', 7);
+			}
+
+			> .teaser {
+				@include grid-item(4);
+
+				height: 75px;
+			}
+
+			> .teaser + .teaser {
+				margin-top: 0;
+			}
+		}
+
+
+
+		@include breakpoint(large){
+			@include grid-item(9);
+
+			> .text {
+				// a real number on purpose: the text keeps large's spacing at xlarge as well, where a var would grow
+				height: spacing-value('md', $breakpoint:large) * 5;
+			}
+
+			> .teaser {
+				height: auto;
+			}
+		}
+	}
+
+
+
+	> .grid > .hint {
+		@include grid-item($start:1, $end:11);
+		order: 4;
+
+		margin-top: gutter-var('vertical', -0.5);
+
+		@include breakpoint(medium){
+			@include grid-item(8, $start:0);
+		}
+
+		@include breakpoint(large){
+			@include grid-item($start:3, $span:6);
+		}
+	}
+
+
+
+	> .grid > .footer {
+		@include grid-item(12);
+		order: 5;
+
+		margin: gutter-var($factor:-1);
+		margin-top: gutter-var('vertical');
+
+		@include spacing-based-properties((
+			'padding-top' : 'md',
+			'padding-bottom' : 'xl'
+		));
+
+		@include breakpoint(medium){
+			margin-top: gutter-var('vertical', 2);
+		}
+
+		@include breakpoint(large){
+			margin-top: gutter-var('vertical', 2.5);
+		}
+	}
+}

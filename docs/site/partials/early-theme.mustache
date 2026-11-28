@@ -1,0 +1,14 @@
+{{!
+	Applies a stored theme before the first paint, so a dark choice never flashes light; js/site.js owns the theme
+	afterwards. Inline on purpose: a module script runs too late for this. The jsdoc layout carries the same snippet.
+}}
+<script>
+	try {
+		const theme = window.localStorage.getItem('jig.site.theme');
+		if( (theme === 'light') || (theme === 'dark') ){
+			document.documentElement.dataset.theme = theme;
+		}
+	} catch {
+		// no storage, no stored theme
+	}
+</script>

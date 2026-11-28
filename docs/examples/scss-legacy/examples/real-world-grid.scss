@@ -1,0 +1,168 @@
+//
+// ~REAL WORLD GRID~
+//
+// A page layout as a website might build it: a stage and a footer breaking out of the grid's padding, a navbar
+// spanning rows, a nested grid for the content, and a hint overlapping the content above it.
+//
+
+
+
+.real-world-grid {
+	@include content-holder($centered:true);
+
+
+
+	> .grid {
+		@include grid-container();
+
+		padding: gutter-value();
+
+		font-size: base-font-size-value() * 1.5;
+
+		@include breakpoint(medium){
+			padding: gutter-value();
+		}
+
+		@include breakpoint(large){
+			padding: gutter-value();
+		}
+	}
+
+
+
+	> .grid > .stage {
+		@include grid-item(12);
+		order: 1;
+
+		margin: gutter-value() * -1;
+		margin-bottom: 0;
+
+		@include spacing-based-property(height, 'xxl', 3);
+
+		@include breakpoint(medium){
+			margin: gutter-value() * -1;
+			margin-bottom: gutter-value($direction:vertical) * -3;
+		}
+
+		@include breakpoint(large){
+			margin: gutter-value() * -1;
+			margin-bottom: gutter-value($direction:vertical) * -3;
+		}
+	}
+
+
+
+	> .grid > .navbar {
+		@include grid-item(12);
+		order: 2;
+
+		@include breakpoint(medium){
+			@include grid-item(4, $row-span:2);
+			order: 3;
+		}
+
+		@include breakpoint(large){
+			@include grid-item(3);
+		}
+	}
+
+
+
+	> .grid > .content {
+		@include grid-item();
+		@include grid-container();
+		order: 2;
+
+		> .text {
+			@include grid-item(12);
+
+			height: spacing-value('md') * 10;
+		}
+
+		> .teaser {
+			@include grid-item(12);
+
+			height: 100px;
+		}
+
+		> .teaser + .teaser {
+			margin-top: gutter-value($direction:vertical) * -1;
+		}
+
+
+
+		@include breakpoint(medium){
+			@include grid-item($start:0, $span:8);
+
+			> .text {
+				height: spacing-value('md') * 7;
+			}
+
+			> .teaser {
+				@include grid-item(4);
+
+				height: 75px;
+			}
+
+			> .teaser + .teaser {
+				margin-top: 0;
+			}
+		}
+
+
+
+		@include breakpoint(large){
+			@include grid-item(9);
+
+			> .text {
+				height: spacing-value('md') * 5;
+			}
+
+			> .teaser {
+				height: auto;
+			}
+		}
+	}
+
+
+
+	> .grid > .hint {
+		@include grid-item($start:1, $end:11);
+		order: 4;
+
+		margin-top: gutter-value($direction:'vertical') * -0.5;
+
+		@include breakpoint(medium){
+			@include grid-item(8, $start:0);
+		}
+
+		@include breakpoint(large){
+			@include grid-item($start:3, $span:6);
+		}
+	}
+
+
+
+	> .grid > .footer {
+		@include grid-item(12);
+		order: 5;
+
+		margin: gutter-value() * -1;
+		margin-top: gutter-value($direction:vertical);
+
+		@include spacing-based-properties((
+			'padding-top' : 'md',
+			'padding-bottom' : 'xl'
+		));
+
+		@include breakpoint(medium){
+			margin: gutter-value() * -1;
+			margin-top: gutter-value($direction:vertical) * 2;
+		}
+
+		@include breakpoint(large){
+			margin: gutter-value() * -1;
+			margin-top: gutter-value($direction:vertical) * 2.5;
+		}
+	}
+}

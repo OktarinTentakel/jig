@@ -14,6 +14,7 @@ import {assertParity, assertParityError} from './helpers.js';
 
 //###[ TESTS ]##########################################################################################################
 
+// the max width makes room for the padding at hand, so the content stays at the 1600px max content width everywhere
 test('renders a content holder with max width and padding per breakpoint', t => {
 	const css = assertParity(t, {
 		scss : '.probe { @include content-holder(); }',
@@ -21,9 +22,9 @@ test('renders a content holder with max width and padding per breakpoint', t => 
 	});
 
 	t.is(css, [
-		'.probe{max-width:1760px;padding-left:20px;padding-right:20px}',
-		'@media print,screen and (min-width: 48em){.probe{padding-left:40px;padding-right:40px}}',
-		'@media print,screen and (min-width: 80em){.probe{padding-left:80px;padding-right:80px}}',
+		'.probe{max-width:1640px;padding-left:20px;padding-right:20px}',
+		'@media print,screen and (min-width: 48em){.probe{max-width:1680px;padding-left:40px;padding-right:40px}}',
+		'@media print,screen and (min-width: 80em){.probe{max-width:1760px;padding-left:80px;padding-right:80px}}',
 	].join(''));
 });
 
@@ -38,14 +39,14 @@ test('renders centered, unpadded content holders with min width', t => {
 	});
 
 	t.is(css, [
-		'.a{min-width:320px;max-width:920px;margin-right:auto;margin-left:auto;padding-left:10px;padding-right:10px}',
+		'.a{min-width:320px;margin-right:auto;margin-left:auto;max-width:920px;padding-left:10px;padding-right:10px}',
 		'.b{min-width:300px;max-width:900px}',
 	].join(''));
 });
 
 
 
-// the padding only starts at medium, so the smallest breakpoint, where min-width applies, has none to add
+// the padding only starts at medium, so below it, min and max width have none to add
 test('renders a content holder whose padding starts at a larger breakpoint', t => {
 	const css = assertParity(t, {
 		config : {'content' : {'padding' : {'medium' : '20px'}, 'min-width' : '300px', 'max-width' : '900px'}},
@@ -54,8 +55,8 @@ test('renders a content holder whose padding starts at a larger breakpoint', t =
 	});
 
 	t.is(css, [
-		'.probe{min-width:300px;max-width:940px}',
-		'@media print,screen and (min-width: 48em){.probe{padding-left:20px;padding-right:20px}}',
+		'.probe{min-width:300px;max-width:900px}',
+		'@media print,screen and (min-width: 48em){.probe{max-width:940px;padding-left:20px;padding-right:20px}}',
 	].join(''));
 });
 

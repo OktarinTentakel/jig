@@ -1,0 +1,143 @@
+//
+// ~BASIC GRID~
+//
+// Column spans per breakpoint, gutters, breakpoint ranges and simple alignments.
+//
+
+
+
+@use 'jig' as *;
+
+
+
+.basic-grid {
+	@include content-holder($centered:true);
+
+
+
+	> .grid {
+		@include grid-container();
+
+		padding: gutter-value();
+
+		@include breakpoint(medium){
+			padding: gutter-value();
+		}
+
+		@include breakpoint(large){
+			padding: gutter-value();
+		}
+
+		// a tint per breakpoint, so every switch is visible at a glance
+		@include properties-for-breakpoints((
+			'background-color' : (
+				'xsmall' : var(--surface-xsmall),
+				'medium' : var(--surface-medium),
+				'large' : var(--surface-large),
+				'xlarge' : var(--surface-xlarge)
+			)
+		));
+
+
+
+		> .tile {
+			&:nth-of-type(odd){
+				@include grid-item(6);
+
+				height: 100px;
+			}
+
+			&:nth-of-type(even){
+				@include grid-item(6);
+
+				height: 75px;
+			}
+		}
+
+
+
+		// "up" is the default direction, written out here to contrast with "down" below
+		@include breakpoint(medium up){
+			> .tile {
+				&:nth-of-type(1){
+					@include grid-item(4);
+
+					height: 100px;
+				}
+
+				&:nth-of-type(2){
+					@include grid-item(4);
+
+					height: 80px;
+				}
+
+				&:nth-of-type(3){
+					@include grid-item(4);
+
+					height: 60px;
+				}
+
+				&:nth-of-type(4){
+					@include grid-item(4);
+
+					height: 40px;
+				}
+
+				&:nth-of-type(5){
+					@include grid-item(4);
+
+					height: 20px;
+				}
+			}
+		}
+
+
+
+		@include breakpoint(medium down){
+			> .tile:nth-of-type(3){
+				background-color: var(--highlight);
+			}
+		}
+
+
+
+		@include breakpoint(large){
+			> .tile {
+				&:nth-of-type(1){
+					@include grid-item();
+
+					height: 25vh;
+				}
+
+				&:nth-of-type(2){
+					@include grid-item(6);
+
+					height: 12.5vh;
+				}
+
+				&:nth-of-type(3){
+					@include grid-item(6);
+					@include grid-item-align($vertical:bottom);
+
+					height: 10vh;
+				}
+
+				&:nth-of-type(4){
+					@include grid-item(4);
+					@include grid-item-align(center, center);
+					order: 2;
+
+					width: 100px;
+					height: 5vh;
+				}
+
+				&:nth-of-type(5){
+					@include grid-item(4);
+					order: 1;
+
+					height: 10vh;
+				}
+			}
+		}
+	}
+}

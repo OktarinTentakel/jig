@@ -1,0 +1,193 @@
+//
+// ~EDITORIAL GRID~
+//
+// An article page, built from what the other examples leave out: full-width band and article bringing the content
+// padding themselves, with unpadded content holders inside, a figure breaking out of the grid by the content padding,
+// explicit rows, a pull quote placed with set-auto-breakpoint() and a breakpoint() without a name, values per
+// breakpoint in one call, and a sidebar with a tighter nested grid, an "only" range and a notice that overrides every
+// breakpoint at once.
+//
+// Without the plugin, a block using "auto" values needs its breakpoint up front: either set-auto-breakpoint() right
+// before a block without a name, or the breakpoint passed explicitly to each value.
+//
+
+
+
+// the sidebar's own, tighter gutter: the narrowest one the config has
+$SIDEBAR_GUTTER = gutter-value($breakpoint:xsmall)
+
+
+
+.editorial-grid
+	// both span the whole width and bring the content padding, so their backgrounds can reach the edges
+	> .band
+	> .article
+		padding-right content-padding-value()
+		padding-left content-padding-value()
+
+		set-auto-breakpoint(medium)
+		+breakpoint()
+			padding-right content-padding-value()
+			padding-left content-padding-value()
+
+		set-auto-breakpoint(xlarge)
+		+breakpoint()
+			padding-right content-padding-value()
+			padding-left content-padding-value()
+
+	> .band
+		spacing-based-properties({
+			'padding-top' : 'sm',
+			'padding-bottom' : 'sm'
+		})
+
+	> .article
+		spacing-based-properties({
+			'padding-top' : 'md',
+			'padding-bottom' : 'md'
+		})
+
+	// unpadded, since band and article bring the padding: both keep exactly the configured content widths, so the
+	// title and the grid line up at every width
+	> .band > .title
+	> .article > .grid
+		content-holder($padded:false, $centered:true)
+
+	> .band > .title
+		height 40px
+
+	> .article > .grid
+		grid-container()
+
+
+
+	> .article > .grid > .headline
+		grid-item(12)
+
+		// one call for all breakpoints, instead of a block each
+		property-for-breakpoints(height, {
+			'xsmall' : 60px,
+			'medium' : 90px,
+			'large' : 120px
+		})
+
+		+breakpoint(large)
+			grid-item($start:1, $span:10, $row-start:0)
+
+
+
+	> .article > .grid > .lede
+		grid-item(12)
+
+		height 60px
+
+		+breakpoint(medium)
+			grid-item(8)
+
+			height 80px
+
+		+breakpoint(large)
+			grid-item($start:0, $span:8, $row-start:1)
+
+
+
+	> .article > .grid > .quote
+		grid-item(12)
+
+		height 50px
+
+		+breakpoint(medium)
+			grid-item(4)
+			grid-item-align($vertical:center)
+
+		// the breakpoint named once, before a block without a name; the gutter inside resolves against it as well
+		set-auto-breakpoint(large)
+		+breakpoint()
+			grid-item($start:0, $span:2, $row-start:3)
+			grid-item-align($vertical:top)
+
+			margin-left gutter-value() * -1
+
+
+
+	// breaks out of the grid by the content padding, to the edges wherever the grid fills the width, and at large to
+	// the left only
+	> .article > .grid > .figure
+		grid-item(12)
+
+		margin-right content-padding-value() * -1
+		margin-left content-padding-value() * -1
+		height 140px
+
+		set-auto-breakpoint(medium)
+		+breakpoint()
+			margin-right content-padding-value() * -1
+			margin-left content-padding-value() * -1
+			height 180px
+
+		set-auto-breakpoint(large)
+		+breakpoint()
+			grid-item($start:0, $span:8, $row-start:2)
+
+			margin-right 0
+			margin-left content-padding-value() * -1
+
+		set-auto-breakpoint(xlarge)
+		+breakpoint()
+			margin-left content-padding-value() * -1
+
+
+
+	> .article > .grid > .body
+		grid-item(12)
+
+		height 160px
+
+		+breakpoint(medium)
+			grid-item(8)
+
+			height 200px
+
+		+breakpoint(large)
+			grid-item($start:2, $span:6, $row-start:3)
+
+
+
+	// a grid inside the grid, with gutters of its own
+	> .article > .grid > .sidebar
+		grid-item(12)
+		grid-container()
+		grid-item-align($vertical:top)
+
+		align-content start
+		padding $SIDEBAR_GUTTER
+
+		// grid-container() sets the gaps per breakpoint; coming later in a query that always matches, these win at
+		// every breakpoint, in every implementation
+		overwrite-breakpoint-for-properties({
+			'grid-column-gap' : $SIDEBAR_GUTTER,
+			'grid-row-gap' : $SIDEBAR_GUTTER
+		})
+
+		+breakpoint(medium)
+			grid-item(4)
+
+		+breakpoint(large)
+			grid-item($start:8, $span:4, $row-start:1, $row-span:3)
+
+		> .card
+			grid-item(6)
+
+			height 60px
+
+		// the sidebar is narrowest at medium, so its cards stack there and only there
+		+breakpoint(medium only)
+			> .card
+				grid-item(12)
+
+		// full width and low at every breakpoint and in print, whatever the rules above say
+		> .notice
+			+overwrite-breakpoint()
+				grid-item(12)
+
+				height 30px

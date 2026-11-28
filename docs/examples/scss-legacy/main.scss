@@ -1,3 +1,20 @@
+//
+// ~EXAMPLES: LEGACY SCSS~
+//
+// Imports every example into this implementation's scope class, so the compiled stylesheets of all implementations
+// can share one page and each only styles its own renderings.
+//
+
+
+
 @import 'defines';
 @import 'jig/_index';
-@import 'examples';
+
+
+
+.implementation-scss-legacy {
+	@import 'examples/basic-grid';
+	@import 'examples/advanced-grid';
+	@import 'examples/real-world-grid';
+	@import 'examples/editorial-grid';
+}

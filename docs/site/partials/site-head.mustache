@@ -1,0 +1,18 @@
+{{!
+	What every site page loads: meta, icons, normalize, the site stylesheet, the early theme and the site script.
+	`assetsPath` leads from the page to docs/assets/, where the site's assets live.
+}}
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="theme-color" content="#f44336"/>
+
+<link rel="apple-touch-icon" sizes="180x180" href="{{assetsPath}}img/apple-touch-icon.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="{{assetsPath}}img/favicon-32x32.png"/>
+<link rel="icon" type="image/png" sizes="16x16" href="{{assetsPath}}img/favicon-16x16.png"/>
+
+<link rel="stylesheet" href="{{assetsPath}}css/normalize.css"/>
+<link rel="stylesheet" href="{{assetsPath}}css/site.css"/>
+
+{{> early-theme}}
+<script src="{{assetsPath}}js/site.js" type="module"></script>

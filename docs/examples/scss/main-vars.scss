@@ -1,0 +1,25 @@
+//
+// ~EXAMPLES: SCSS, CSS VARS~
+//
+// The examples with jig's CSS vars switched on, loaded into their own scope class, so they share the page with every
+// other implementation and mode. define-vars() writes the vars onto that class; everything inside reads them.
+//
+
+
+
+@use 'sass:map';
+@use 'sass:meta';
+
+@use 'defines';
+@use 'jig' with ($JIG_CONFIG : map.merge(defines.$JIG_CONFIG, ('vars' : true)));
+
+
+
+.implementation-scss-vars {
+	@include jig.define-vars();
+
+	@include meta.load-css('examples-vars/basic-grid');
+	@include meta.load-css('examples-vars/advanced-grid');
+	@include meta.load-css('examples-vars/real-world-grid');
+	@include meta.load-css('examples-vars/editorial-grid');
+}

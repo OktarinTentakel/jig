@@ -2,12 +2,14 @@
  * ~TASKS~
  *
  * Build, serve and document jig, run by tasuku. Pick a task with --task:
- * - build: compile all demo stylesheets
+ * - build: compile the site's stylesheets and render its pages (intro, examples, reference)
  * - start: build, serve docs/ with live reload and rebuild on changes
  * - docs: render the jsdoc references for all implementations
+ * - set-version: set the version given with --to in package.json and the readme's install examples
+ * - check-release: check the version about to be released against the lock file and the tags given with --tags
  *
- * Logs go through roarr as JSON lines; the package.json scripts enable it (ROARR_LOG) and pipe the output through
- * `roarr pretty-print`, which adds time and level. Run directly with node, logging stays silent.
+ * What the site is made of lives in tasks/site.js, the examples in tasks/examples.js, the release check in
+ * tasks/release.js, the log format in tasks/log.js; this file runs them.
  */
 
 
@@ -18,16 +20,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {styleText} from 'node:util';
 
 import task from 'tasuku';
 import yargs from 'yargs';
-import {Roarr as log} from 'roarr';
-import outdent from 'outdent';
 import {deleteAsync as del} from 'del';
 import browserSync from 'browser-sync';
 import Watcher from 'watcher';
-import * as sass from 'sass';
-import stylus from 'stylus';
+
+import {log, formatTime} from './tasks/log.js';
+import {setVersion, checkReleaseVersion} from './tasks/release.js';
+import {EXAMPLES_DIR} from './tasks/examples.js';
+import {
+	SITE_SOURCE_DIR,
+	ASSETS_DIR,
+	buildSiteStylesheets,
+	buildSitePages,
+	isSitePageSourcePath,
+} from './tasks/site.js';
 
 
 
@@ -40,7 +50,11 @@ const
 	PORT = parseInt(`${argv.port ?? ''}`.trim() || '443', 10),
 	// the port the browser uses, which differs from PORT when Docker maps it elsewhere on the host
 	PUBLIC_PORT = parseInt(`${argv.publicPort ?? ''}`.trim() || `${PORT}`, 10),
-	PROTOCOL = (`${argv.protocol ?? ''}`.trim() === 'http') ? 'http' : 'https'
+	PROTOCOL = (`${argv.protocol ?? ''}`.trim() === 'http') ? 'http' : 'https',
+	// the repository's tags for check-release, space-separated, since git runs on the host
+	TAGS = `${argv.tags ?? ''}`.trim().split(/\s+/).filter(tag => tag !== ''),
+	// the new version for set-version; not --version, which yargs keeps for itself
+	TARGET_VERSION = `${argv.to ?? ''}`.trim()
 ;
 
 
@@ -51,48 +65,35 @@ const
 	ROOT_DIR = path.dirname(fileURLToPath(import.meta.url)),
 	SOURCE_DIR = path.join(ROOT_DIR, 'source'),
 	DOCS_DIR = path.join(ROOT_DIR, 'docs'),
-	EXAMPLES_DIR = path.join(DOCS_DIR, 'examples'),
 	DOCUMENTATION_DIR = path.join(DOCS_DIR, 'documentation'),
-	CSS_OUT_DIR = path.join(EXAMPLES_DIR, 'css'),
-	CLIENT_DIR = path.join(ROOT_DIR, 'node_modules', '@client'),
-
-	// legacy sources target LibSass and use @import & co. on purpose, Dart Sass only needs to stay quiet about it
-	LEGACY_SILENCED_DEPRECATIONS = ['import', 'global-builtin', 'if-function', 'slash-div'],
-
-	// every stylesheet the demo needs, one entry each, compiled in this order
-	STYLESHEETS = [
-		{
-			name : 'scss',
-			language : 'scss',
-			entry : path.join(EXAMPLES_DIR, 'scss', 'main.scss'),
-			loadPaths : [path.join(SOURCE_DIR, 'scss')],
-		},
-		{
-			name : 'scss-legacy',
-			language : 'scss',
-			entry : path.join(EXAMPLES_DIR, 'scss-legacy', 'main.scss'),
-			loadPaths : [path.join(SOURCE_DIR, 'scss-legacy')],
-			silenceDeprecations : LEGACY_SILENCED_DEPRECATIONS,
-		},
-		{
-			name : 'stylus',
-			language : 'stylus',
-			entry : path.join(EXAMPLES_DIR, 'stylus', 'main.styl'),
-			loadPaths : [path.join(SOURCE_DIR, 'stylus')],
-		},
-	],
-
-	// client CSS the demo page loads as it is, before the stylesheets above; copied next to them, since GitHub Pages
-	// serves docs/ only, never node_modules
-	CLIENT_STYLESHEETS = [
-		path.join(CLIENT_DIR, 'normalize.css', 'normalize.css'),
-	],
 
 	JSDOC_CONFIGS = [
 		'jsdoc.config.scss.json',
 		'jsdoc.config.scss-legacy.json',
 		'jsdoc.config.stylus.json',
 	],
+
+	PACKAGE_JSON = path.join(ROOT_DIR, 'package.json'),
+
+	// the start-up banner: the logo in jig's red, a tagline, then aligned entries (label column of BANNER_LABEL_WIDTH)
+	BANNER_LOGO = [
+		'     ██╗██╗ ██████╗ ',
+		'     ██║██║██╔════╝ ',
+		'     ██║██║██║  ███╗',
+		'██   ██║██║██║   ██║',
+		'╚█████╔╝██║╚██████╔╝',
+		' ╚════╝ ╚═╝ ╚═════╝ ',
+	],
+	BANNER_TAGLINE = 'classic column grids on native CSS grid',
+	BANNER_RULE = '─────────────────────────────────────────────────────────',
+	BANNER_INDENT = '  ',
+	BANNER_LABEL_WIDTH = 10,
+
+	// the terminal width tasuku is told when stdout is no terminal, see prepareOutputForTasuku()
+	TASUKU_COLUMNS = 1000,
+
+	// recent events the watcher task shows under its line, see watch()
+	WATCHER_EVENT_LINES = 5,
 
 	WATCHER_CONFIG = {
 		ignoreInitial : true,
@@ -119,17 +120,18 @@ const
 
 //###[ HELPERS ]########################################################################################################
 
-// tasuku renders through ink, which keeps console output above its animated task list; roarr's own writer would
-// write straight to stdout and tear that list apart. And since stdout is a pipe to the pretty-printer, tasuku has to be
-// told it may animate anyway.
-function defineTasukuLogging(){
-	const roarr = globalThis.ROARR = globalThis.ROARR ?? {};
-
-	roarr.write = message => {
-		console.log(message);
-	};
+// `docker compose up` gives the container no terminal, so stdout is no TTY there, and tasuku would neither animate
+// nor know the width. Without a width it assumes 80 columns: before every update it moves the cursor up by the rows
+// its last output took, counting each line longer than the width as wrapped. In a wider terminal such a line does
+// not wrap, the cursor lands too high, and every update erases one more line of the log above the list. The real
+// width is unknowable there (and Compose prefixes each line), so tasuku gets a width no line reaches. In a real
+// terminal (`make build`, `make build-docs`), tasuku reads the actual width and nothing changes. tasuku checks all
+// this when the first task starts, so this runs before any; colours are decided at import, hence FORCE_COLOR.
+function prepareOutputForTasuku(){
+	if( process.stdout.isTTY ) return;
 
 	process.stdout.isTTY = true;
+	process.stdout.columns = TASUKU_COLUMNS;
 }
 
 
@@ -143,84 +145,6 @@ function keepAliveOnErrors(){
 	process.on('unhandledRejection', reason => {
 		log.error(`tasks | unhandled promise rejection: ${reason?.stack ?? reason}`);
 	});
-}
-
-
-
-// if a task ends too fast, tasuku does not get around to rendering its state, so we give it a moment
-function delayTasukuTask(delayMs=250){
-	return new Promise(resolve => {
-		setTimeout(resolve, delayMs);
-	});
-}
-
-
-
-// sass and stylus write absolute source paths into maps, which are machine-bound, so we make them relative
-function relativizeSourceMap(sourceMap, outDir){
-	return {
-		...sourceMap,
-		sources : sourceMap.sources.map(source => {
-			const sourcePath = source.startsWith('file:') ? fileURLToPath(source) : path.resolve(outDir, source);
-			return path.relative(outDir, sourcePath).split(path.sep).join('/');
-		}),
-	};
-}
-
-
-
-function compileSass(stylesheet){
-	const result = sass.compile(stylesheet.entry, {
-		style : 'compressed',
-		loadPaths : stylesheet.loadPaths,
-		sourceMap : true,
-		sourceMapIncludeSources : true,
-		silenceDeprecations : stylesheet.silenceDeprecations ?? [],
-	});
-
-	return {css : result.css, sourceMap : result.sourceMap};
-}
-
-
-
-function compileStylus(stylesheet){
-	return new Promise((resolve, reject) => {
-		const renderer = stylus(fs.readFileSync(stylesheet.entry, 'utf8'))
-			.set('filename', stylesheet.entry)
-			.set('compress', true)
-			.set('include css', true)
-			.set('paths', stylesheet.loadPaths)
-			.set('sourcemap', {comment : false, inline : false, basePath : CSS_OUT_DIR})
-		;
-
-		(stylesheet.plugins ?? []).forEach(plugin => {
-			renderer.use(plugin);
-		});
-
-		renderer.render((error, css) => {
-			if( error ){
-				reject(error);
-			} else {
-				resolve({css, sourceMap : renderer.sourcemap});
-			}
-		});
-	});
-}
-
-
-
-async function compileStylesheet(stylesheet){
-	const
-		{css, sourceMap} = (stylesheet.language === 'stylus')
-			? await compileStylus(stylesheet)
-			: compileSass(stylesheet)
-		,
-		cssPath = path.join(CSS_OUT_DIR, `${stylesheet.name}.css`)
-	;
-
-	fs.mkdirSync(CSS_OUT_DIR, {recursive : true});
-	fs.writeFileSync(cssPath, `${css}\n/*# sourceMappingURL=${stylesheet.name}.css.map */\n`);
-	fs.writeFileSync(`${cssPath}.map`, JSON.stringify(relativizeSourceMap(sourceMap, CSS_OUT_DIR)));
 }
 
 
@@ -245,49 +169,99 @@ function run(command, args){
 
 
 
-function showStartUpDisplay(){
-	let message = outdent`
+// one aligned line of the banner, the label dimmed; an empty label continues the entry above
+function formatBannerEntry(label, value){
+	return `${BANNER_INDENT}${styleText('gray', label.padEnd(BANNER_LABEL_WIDTH))}${value}`;
+}
 
-		////////////////////////////////////////////////////////////
-		|||
-		|||  jig, task "${TASK}"
-		|||
-	`;
+
+
+function showStartUpDisplay(){
+	const
+		{version} = JSON.parse(fs.readFileSync(PACKAGE_JSON, 'utf8')),
+		rule = styleText('gray', `${BANNER_INDENT}${BANNER_RULE}`),
+		lines = [
+			'',
+			...BANNER_LOGO.map(logoLine => styleText('red', `${BANNER_INDENT}${logoLine}`)),
+			'',
+			`${BANNER_INDENT}${styleText('bold', BANNER_TAGLINE)}`,
+			rule,
+			formatBannerEntry('version', version),
+			formatBannerEntry('task', styleText('bold', TASK)),
+		]
+	;
 
 	if( TASK === 'start' ){
-		message += outdent`
+		lines.push(formatBannerEntry(
+			'site',
+			styleText(['cyan', 'underline'], `${PROTOCOL}://localhost:${PUBLIC_PORT}/`)
+		));
 
-			|||  Demo and docs are served at ${PROTOCOL}://localhost:${PUBLIC_PORT}/
-			|||  (the certificate is self-signed, so wave the browser warning through)
-			|||
-		`;
+		if( PROTOCOL === 'https' ){
+			lines.push(formatBannerEntry(
+				'',
+				styleText('gray', 'the certificate is self-signed, so wave the browser warning through')
+			));
+		}
 	}
 
-	log.info(`${message}\n${'\\'.repeat(60)}\n`);
+	lines.push(rule, '');
+
+	// no event, so no time and level: the banner stands as it is, above the task list
+	log.neutral(lines.join('\n'));
 }
 
 
 
 //###[ TASK DEFINITIONS ]###############################################################################################
 
-function buildStyles(message=null){
+function buildStyles(){
 	return task('building styles', async ({setStatus, setOutput}) => {
 		setStatus('building');
 
-		fs.mkdirSync(CSS_OUT_DIR, {recursive : true});
-		for( const clientStylesheet of CLIENT_STYLESHEETS ){
-			fs.copyFileSync(clientStylesheet, path.join(CSS_OUT_DIR, path.basename(clientStylesheet)));
-		}
-
-		for( const stylesheet of STYLESHEETS ){
-			await compileStylesheet(stylesheet);
-		}
+		const stylesheetNames = await buildSiteStylesheets();
 
 		setStatus('built');
-		setOutput(message ?? [
-			...CLIENT_STYLESHEETS.map(clientStylesheet => path.basename(clientStylesheet)),
-			...STYLESHEETS.map(stylesheet => `${stylesheet.name}.css`),
-		].join(', '));
+		setOutput(stylesheetNames.join(', '));
+	});
+}
+
+
+
+function buildPages(){
+	return task('rendering site pages', async ({setStatus, setOutput}) => {
+		setStatus('rendering');
+
+		const pagePaths = await buildSitePages();
+
+		setStatus('rendered');
+		setOutput(pagePaths.join(', '));
+	});
+}
+
+
+
+function setNewVersion(){
+	return task('setting version', async ({setStatus, setOutput}) => {
+		setStatus('setting');
+
+		const {previousVersion, version, readmeReplacements} = setVersion(TARGET_VERSION);
+
+		setStatus('set');
+		setOutput(`${previousVersion} -> ${version}: package.json, ${readmeReplacements} install examples in README.md`);
+	});
+}
+
+
+
+function checkRelease(){
+	return task('checking release version', async ({setStatus, setOutput}) => {
+		setStatus('checking');
+
+		const {tag, previousTag} = checkReleaseVersion(TAGS);
+
+		setStatus('new');
+		setOutput(`${tag}, after ${previousTag ?? 'no earlier release'}`);
 	});
 }
 
@@ -327,35 +301,64 @@ function serve(server){
 
 
 
+// The task finishes as soon as the watcher runs, and reports afterwards: tasuku animates its spinner, redrawing the
+// whole list every 80ms, as long as any task is loading, so a task loading for the server's lifetime would redraw
+// forever (and flicker through `docker compose up`). A finished task still redraws on setStatus() and setOutput(),
+// so routine events show as a tail of recent lines in its output, and a failure as its status, plus the complete
+// error in the log, kept in the scrollback. Not streamPreview, which ends with the task function, and not
+// setError(), whose reset puts the task back to loading and restarts the spinner.
+// Rebuilds call the build functions directly: a tasuku task per event would grow the list with every save.
 function watch(server){
-	return task('watching sources', async ({setStatus, setOutput, setError}) => {
+	return task('watching sources', async ({setStatus, setOutput}) => {
 		setStatus('watching');
 
-		new Watcher([SOURCE_DIR, EXAMPLES_DIR], WATCHER_CONFIG, async (event, targetPath) => {
+		const recentEvents = [];
+		const fReport = message => {
+			recentEvents.push(`${formatTime(new Date())}  ${message}`);
+			if( recentEvents.length > WATCHER_EVENT_LINES ){
+				recentEvents.shift();
+			}
+
+			// tasuku marks only the first output line with an arrow, the indent aligns the others with it
+			setOutput(recentEvents.join('\n  '));
+		};
+
+		// the assets folder also receives the compiled CSS, whose events none of the branches below act on
+		new Watcher([SOURCE_DIR, EXAMPLES_DIR, SITE_SOURCE_DIR, ASSETS_DIR], WATCHER_CONFIG, async (event, targetPath) => {
 			if( !WATCHER_EVENTS.includes(event) ) return;
 
-			const eventMessage = `${event}@${path.relative(ROOT_DIR, targetPath)}`;
+			const
+				eventMessage = `${event}@${path.relative(ROOT_DIR, targetPath)}`,
+				isStylesheet = /\.(scss|styl)$/.test(targetPath),
+				isPageSource = isSitePageSourcePath(targetPath)
+			;
 
-			// the task line only shows the latest event, the log keeps every one with its time; the Stylus plugin is no
-			// stylesheet and no demo stylesheet loads it: once one does, require caches it, and the start script needs
-			// `--watch-path=source/stylus/plugin.cjs` to restart on changes to it
-			if( /\.(scss|styl)$/.test(targetPath) ){
-				log.info(eventMessage);
-
+			// the Stylus plugin is no stylesheet: the start script restarts on changes to it, since require caches it
+			if( isStylesheet || isPageSource ){
 				try {
-					await buildStyles(`${eventMessage} -> rebuilt styles`);
-					setError(false);
-					setOutput(`${eventMessage} -> rebuilt styles, hot reloading`);
-					log.info(`${eventMessage} -> rebuilt styles, hot reloading`);
-					server.reload('*.css');
+					if( isStylesheet ){
+						await buildSiteStylesheets();
+					}
+
+					// the pages show the example sources, so they follow them; writing them triggers a full reload,
+					// reported below as an html event
+					if( isPageSource ){
+						await buildSitePages();
+						fReport(`${eventMessage} -> rebuilt${isStylesheet ? ' styles and' : ''} pages`);
+					} else {
+						fReport(`${eventMessage} -> rebuilt styles, hot reloading`);
+						server.reload('*.css');
+					}
+
+					setStatus('watching');
 				} catch(error){
 					// stay alive during development, the next save gets another try
-					setError(error.message);
-					log.error(error.message);
+					setStatus(styleText('red', 'failed, see the log above'));
+					fReport(`${eventMessage} -> failed: ${error.message.split('\n')[0]}`);
+					log.error(`${eventMessage} failed\n${error.message}`);
 				}
 			} else if( /\.(html|js)$/.test(targetPath) ){
-				setOutput(`${eventMessage} -> reloading`);
-				log.info(`${eventMessage} -> reloading`);
+				fReport(`${eventMessage} -> reloading`);
 				server.reload();
 			}
 		});
@@ -366,7 +369,7 @@ function watch(server){
 
 //###[ SETUP ]##########################################################################################################
 
-defineTasukuLogging();
+prepareOutputForTasuku();
 
 
 
@@ -376,13 +379,12 @@ switch( TASK ){
 	case 'build':
 		showStartUpDisplay();
 		await buildStyles();
-		await delayTasukuTask();
+		await buildPages();
 	break;
 
 	case 'docs':
 		showStartUpDisplay();
 		await buildDocs();
-		await delayTasukuTask();
 	break;
 
 	case 'start': {
@@ -391,11 +393,13 @@ switch( TASK ){
 
 		const server = browserSync.create();
 
-		try {
-			await buildStyles();
-		} catch(error){
-			// a broken stylesheet must not keep the server down, the watcher retries on the next save
-			log.error(error.message);
+		// a broken stylesheet or template must not keep the server down, the watcher retries on the next save
+		for( const fBuild of [buildStyles, buildPages] ){
+			try {
+				await fBuild();
+			} catch(error){
+				log.error(error.message);
+			}
 		}
 
 		await Promise.all([
@@ -404,8 +408,18 @@ switch( TASK ){
 		]);
 	} break;
 
+	case 'set-version':
+		showStartUpDisplay();
+		await setNewVersion();
+	break;
+
+	case 'check-release':
+		showStartUpDisplay();
+		await checkRelease();
+	break;
+
 	default:
-		log.error(`tasks | unknown task "${TASK}", choose one with --task=build|start|docs`);
+		log.error(`tasks | unknown task "${TASK}", choose one with --task=build|start|docs|set-version|check-release`);
 		process.exitCode = 1;
 	break;
 }

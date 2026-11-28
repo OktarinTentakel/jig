@@ -1,0 +1,35 @@
+$JIG_CONFIG = {
+	'breakpoints' : {
+		'small' : 0,
+		'medium' : 768px,
+		'large' : 1280px
+	},
+	'grid' : {
+		'columns' : 12,
+		'gutters' : {
+			'horizontal' : {'small' : 20px, 'large' : 40px},
+			'vertical' : 20px
+		}
+	},
+	'content' : {
+		'padding' : {'small' : 20px, 'medium' : 40px},
+		'max-width' : 1200px
+	}
+}
+
+@require 'jig'
+
+
+
+.teasers
+	content-holder($centered:true)
+	grid-container()
+
+	> .teaser
+		grid-item(12)
+
+		+breakpoint(medium)
+			grid-item(6)
+
+		+breakpoint(large)
+			grid-item(4)

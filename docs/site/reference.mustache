@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+{{{generatedNotice}}}
+{{!
+	The reference page: the jsdoc reference of the chosen implementation in a frame, styled on the site's tokens
+	(jsdoc.scss), so it reads as part of the page. Without JS, the switcher's links load the references into the frame
+	themselves.
+}}
+
+<html lang="en">
+	<head>
+		{{> site-head}}
+		<meta name="description" content="The reference of every jig mixin and function, for SCSS, legacy SCSS and Stylus."/>
+
+		<title>Reference · jig</title>
+
+		<script src="{{assetsPath}}js/reference-page.js" type="module"></script>
+	</head>
+
+	<body class="reference-page">
+		{{> site-header}}
+
+		<div class="reference-toolbar">
+			<nav class="implementation-switcher" aria-label="Implementation">
+				{{#references}}
+				<a href="{{rootPath}}documentation/{{name}}/index.html" target="reference-frame" data-reference="{{name}}">{{label}}</a>
+				{{/references}}
+			</nav>
+
+			<p class="hint">
+				Same names, parameters and output in every implementation; switching keeps the page you are on.
+			</p>
+
+			<a class="standalone-link" href="{{rootPath}}documentation/{{defaultReference}}/index.html" rel="noopener" target="_blank">Open on its own</a>
+		</div>
+
+		<iframe class="reference-frame" name="reference-frame" src="{{rootPath}}documentation/{{defaultReference}}/index.html" title="Reference"></iframe>
+	</body>
+</html>

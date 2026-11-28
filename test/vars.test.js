@@ -86,7 +86,9 @@ test('makes the gutter, padding and spacing mixins use vars when switched on', t
 	t.is(css, [
 		'.a{display:grid;grid-auto-flow:row;grid-template-columns:repeat(12, 1fr);',
 		'grid-column-gap:var(--jig-gutter-horizontal, 20px);grid-row-gap:var(--jig-gutter-vertical, 20px)}',
-		'.b{max-width:1760px;padding-left:var(--jig-content-padding, 20px);padding-right:var(--jig-content-padding, 20px)}',
+		// the max width follows the padding var, so the content keeps the max content width at every breakpoint
+		'.b{max-width:calc(1600px + 2*var(--jig-content-padding, 20px));',
+		'padding-left:var(--jig-content-padding, 20px);padding-right:var(--jig-content-padding, 20px)}',
 		'.c{padding-top:calc(var(--jig-spacing-md, 2rem)*2)}',
 	].join(''));
 });

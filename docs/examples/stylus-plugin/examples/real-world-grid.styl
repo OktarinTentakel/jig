@@ -1,0 +1,141 @@
+//
+// ~REAL WORLD GRID~
+//
+// A page layout as a website might build it: a stage and a footer breaking out of the grid's padding, a navbar
+// spanning rows, a nested grid for the content, and a hint overlapping the content above it.
+//
+
+
+
+.real-world-grid
+	content-holder($centered:true)
+
+
+
+	> .grid
+		grid-container()
+
+		padding gutter-value()
+
+		font-size base-font-size-value() * 1.5
+
+		+breakpoint(medium)
+			padding gutter-value()
+
+		+breakpoint(large)
+			padding gutter-value()
+
+
+
+	> .grid > .stage
+		grid-item(12)
+		order 1
+
+		margin gutter-value() * -1
+		margin-bottom 0
+
+		spacing-based-property(height, 'xxl', 3)
+
+		+breakpoint(medium)
+			margin gutter-value() * -1
+			margin-bottom gutter-value($direction:vertical) * -3
+
+		+breakpoint(large)
+			margin gutter-value() * -1
+			margin-bottom gutter-value($direction:vertical) * -3
+
+
+
+	> .grid > .navbar
+		grid-item(12)
+		order 2
+
+		+breakpoint(medium)
+			grid-item(4, $row-span:2)
+			order 3
+
+		+breakpoint(large)
+			grid-item(3)
+
+
+
+	> .grid > .content
+		grid-item()
+		grid-container()
+		order 2
+
+		> .text
+			grid-item(12)
+
+			height spacing-value('md') * 10
+
+		> .teaser
+			grid-item(12)
+
+			height 100px
+
+		> .teaser + .teaser
+			margin-top gutter-value($direction:vertical) * -1
+
+
+
+		+breakpoint(medium)
+			grid-item($start:0, $span:8)
+
+			> .text
+				height spacing-value('md') * 7
+
+			> .teaser
+				grid-item(4)
+
+				height 75px
+
+			> .teaser + .teaser
+				margin-top 0
+
+
+
+		+breakpoint(large)
+			grid-item(9)
+
+			> .text
+				height spacing-value('md') * 5
+
+			> .teaser
+				height auto
+
+
+
+	> .grid > .hint
+		grid-item($start:1, $end:11)
+		order 4
+
+		margin-top gutter-value($direction:'vertical') * -0.5
+
+		+breakpoint(medium)
+			grid-item(8, $start:0)
+
+		+breakpoint(large)
+			grid-item($start:3, $span:6)
+
+
+
+	> .grid > .footer
+		grid-item(12)
+		order 5
+
+		margin gutter-value() * -1
+		margin-top gutter-value($direction:vertical)
+
+		spacing-based-properties({
+			'padding-top' : 'md',
+			'padding-bottom' : 'xl'
+		})
+
+		+breakpoint(medium)
+			margin gutter-value() * -1
+			margin-top gutter-value($direction:vertical) * 2
+
+		+breakpoint(large)
+			margin gutter-value() * -1
+			margin-top gutter-value($direction:vertical) * 2.5

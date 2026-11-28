@@ -2,15 +2,33 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>JSDoc: Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+
+    <title>jig reference: Home</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32x32.png">
+
+    <!-- the site's look on the site's tokens, compiled from docs/site/jsdoc.scss by `make build` -->
+    <link rel="stylesheet" href="../../assets/css/jsdoc.css">
+
+    <!--
+        applies the theme chosen on the site before the first paint, the same as the site's early-theme partial;
+        embedded in the reference page, that page sets the theme from then on
+    -->
+    <script>
+        try {
+            var theme = window.localStorage.getItem('jig.site.theme');
+            if( (theme === 'light') || (theme === 'dark') ){
+                document.documentElement.dataset.theme = theme;
+            }
+        } catch( error ){
+            // no storage, no stored theme
+        }
+    </script>
 
     <script src="scripts/prettify/prettify.js"> </script>
     <script src="scripts/prettify/lang-css.js"> </script>
-    <!--[if lt IE 9]>
-      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
-    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
 </head>
 
 <body>
@@ -52,11 +70,11 @@ responsive websites.</p>
 </blockquote>
 <p><img src="https://img.shields.io/badge/NPM-no%20peer%20dependencies-blue" alt="NPM - no peer dependencies">
 <img src="https://img.shields.io/badge/Dart%20Sass-SCSS%20Mixins-blue" alt="Dart Sass - SCSS Mixins">
-<img src="https://img.shields.io/badge/Node%20Sass-Legacy%20SCSS%20Mixins-blue" alt="Node Sass - Legacy SCSS Mixins">
-<img src="https://img.shields.io/badge/Stylus-Mixins-blue" alt="Stylus - Mixins">
-<img src="https://img.shields.io/badge/Examples-Interactive%20Demonstration-brightgreen" alt="Examples - Interactive Demonstration">
-<img src="https://img.shields.io/badge/GitHub%20Pages-Online%20Examples-yellow" alt="GitHub Pages - Online Examples">
-<img src="https://img.shields.io/badge/Docker-Docker%20Compose%20Dev%20Setup%20With%20Gulp-yellow" alt="Docker - Docker Compose Dev Setup With Gulp"></p>
+<img src="https://img.shields.io/badge/Legacy%20SCSS-LibSass%20Syntax-blue" alt="Legacy SCSS - LibSass Syntax">
+<img src="https://img.shields.io/badge/Stylus-Mixins%20and%20Plugin-blue" alt="Stylus - Mixins and Plugin">
+<img src="https://img.shields.io/badge/AVA-Parity%20Tests-brightgreen" alt="AVA - Parity Tests">
+<img src="https://img.shields.io/badge/Examples-Every%20Implementation%20Side%20by%20Side-brightgreen" alt="Examples - Every Implementation Side by Side">
+<img src="https://img.shields.io/badge/GitHub%20Pages-Site%20and%20Reference-yellow" alt="GitHub Pages - Site and Reference"></p>
 <h2>What is This?</h2>
 <p>Browsers have long moved on from table and float layouts, moved past flex layouts and finally arrived at native grids.
 Native grids finally offer most tools frontend had to hack together using things and principles, that were not built
@@ -81,81 +99,56 @@ values for example.</p>
 <p>So, the TL;DR is: jig is a lightweight, mixin-based grid framework for SCSS and Stylus, that uses native CSS grid.</p>
 <h2>What's on Offer</h2>
 <ul>
-<li>define basic layout and grid properties via a central configuration constant</li>
-<li>use semantic mixins to define grid containers and grid items and define dimensions and alignments for the latter</li>
-<li>use breakpoint-based mixins to flexibly work with responsive layouts and values</li>
-<li>use spacing-based mixins to work with responsive standard offsets</li>
+<li><strong>One central config</strong> for breakpoints, columns, gutters, spacings and content widths, every key optional.</li>
+<li><strong>Grid mixins:</strong> containers with any number of columns, items by span, start and end, over rows if needed, aligned
+inside their cells.</li>
+<li><strong>Breakpoint mixins:</strong> named breakpoints with <code>up</code>, <code>down</code> and <code>only</code> ranges, print included, values for every
+breakpoint in one call, and overrides that win at all of them.</li>
+<li><strong>Content holders</strong> that keep to a min and max width, with a padding per breakpoint.</li>
+<li><strong>Spacing helpers</strong> for named offsets that grow with the viewport.</li>
+<li><strong>CSS vars, opt-in:</strong> jig's responsive values as CSS vars, defined once, followed by the browser.</li>
+<li><strong>Four ways to use it:</strong> SCSS (Dart Sass), legacy SCSS (LibSass syntax), Stylus, and Stylus with an optional
+plugin; the same names, defaults, errors and output in each, checked by tests that compile the same snippets
+everywhere and compare the CSS.</li>
 </ul>
-<h2>How Can I Run the Examples?</h2>
-<p>Either view the examples on <a href="https://oktarintentakel.github.io/jig/">GitHub</a> or open
-<code>/docs/examples/index.html</code> locally after checking out the repo.</p>
+<h2>Where Can I See It?</h2>
+<p>On the site: <a href="https:%5C/%5C/oktarintentakel.github.io/jig/">https://oktarintentakel.github.io/jig/</a></p>
+<ul>
+<li><strong>The intro</strong> gives the overview and a getting-started setup.</li>
+<li><strong>The examples page</strong> renders every example in every implementation, with SCSS/Stylus variables and with CSS vars,
+in a frame you can resize to any width; switching keeps the example in view in place, so differences jump out.</li>
+<li><strong>The reference</strong> documents every mixin and function, for SCSS, legacy SCSS and Stylus.</li>
+</ul>
+<h2>What Does jig Need?</h2>
+<ul>
+<li><strong>A preprocessor:</strong> Dart Sass for SCSS, Stylus for Stylus. Legacy SCSS keeps the LibSass syntax for older
+toolchains; compiled with Dart Sass, it needs some deprecations silenced (see Legacy SCSS).</li>
+<li><strong>jig's sources in the load paths:</strong> the installed package's <code>source/scss</code>, <code>source/scss-legacy</code> or
+<code>source/stylus</code>, so <code>@use 'jig'</code>, <code>@import 'jig'</code> and <code>@require 'jig'</code> find it (see How Do I Include and Use This?).</li>
+<li><strong><code>box-sizing: border-box</code></strong> on the elements jig lays out: <code>content-holder()</code> counts its padding into the widths it
+sets.</li>
+<li><strong>Browsers with CSS grid:</strong> the output keeps to a conservative baseline on purpose (see Browser Baseline).</li>
+<li><strong>In Stylus, a breakpoint for &quot;auto&quot; values:</strong> <code>set-auto-breakpoint()</code> right before the block, or the optional
+plugin (see Stylus and Auto Breakpoints).</li>
+</ul>
 <h2>How Do I Install This?</h2>
-<p>Besides just downloading the zip file and dropping the package in your project (which I would not recommend doing), you
-may easily use NPM or Yarn.</p>
-<p>Currently, I'm publishing to Github packages and not the central NPM registry. If you want to directly install the
-package, not using the repository URL, , you'll have to tell NPM/Yarn, that <code>@oktarintentakel</code> can be found at GitHub
-packages and not at the central NPM registry and add an access token to use for installing. To do this, add or edit a
-<code>.npmrc</code> file (either globally in your home folder or next to the <code>package.json</code> to your project) and add
-<code>@oktarintentakel:registry=https://npm.pkg.github.com</code> to the file (following GitHub's
-<a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#installing-a-package">documentation</a>).
-After this, the defined namespace is installed from there automatically. Additionally, we also need a personal access
-token by adding the line <code>//npm.pkg.github.com/:_authToken=TOKEN</code> (following GitHub's
-<a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-with-a-personal-access-token">documentation</a>).</p>
-<p><strong>Hint:</strong> I am aware, that this is rather cumbersome currently, and therefore I currently suggest using the repository
-URL, but I implemented the workflow anyway, awaiting an easier workflow in the future.</p>
-<h3>NPM</h3>
-<pre class="prettyprint source lang-bash"><code>npm install @oktarintentakel/jig
+<p>Install from the GitHub repository, pinned to a release tag:</p>
+<pre class="prettyprint source lang-bash"><code>npm install oktarintentakel/jig#v2.0.0-beta3
 </code></pre>
-<p>or with a version</p>
-<pre class="prettyprint source lang-bash"><code>npm install @oktarintentakel/jig@X.X.X
-</code></pre>
-<p>or via GitHub repository</p>
-<pre class="prettyprint source lang-bash"><code>npm install oktarintentakel/jig
-</code></pre>
-<p>or via GitHub repository using a tag</p>
-<pre class="prettyprint source lang-bash"><code>npm install oktarintentakel/jig#vX.X.X
-</code></pre>
-<h3>Yarn</h3>
-<pre class="prettyprint source lang-bash"><code>yarn add @oktarintentakel/jig
-</code></pre>
-<p>or with a version</p>
-<pre class="prettyprint source lang-bash"><code>yarn add @oktarintentakel/jig@X.X.X
-</code></pre>
-<p>or via GitHub repository</p>
-<pre class="prettyprint source lang-bash"><code>yarn add oktarintentakel/jig
-</code></pre>
-<p>or via GitHub repository using a tag</p>
-<pre class="prettyprint source lang-bash"><code>yarn add oktarintentakel/jig#vX.X.X
-</code></pre>
+<p>npm installs it under its package name, <code>node_modules/@oktarintentakel/jig/</code>. Yarn and pnpm take the same specifier.</p>
 <h3>Using an Alias Location</h3>
-<p>In many cases (especially when installing directly from Github repository) it makes sense to define an installation alias,
-to manually define a folder inside <code>node_modules</code> to install to.</p>
-<p>Using NPM</p>
-<pre class="prettyprint source lang-bash"><code>npm install my-alias-location@:npm@oktarintentakel/jig@X.X.X
-</code></pre>
-<p>or using NPM with GitHub repository</p>
-<pre class="prettyprint source lang-bash"><code>npm install my-alias-location@oktarintentakel/jig#vX.X.X
-</code></pre>
-<p>or using Yarn</p>
-<pre class="prettyprint source lang-bash"><code>yarn add my-alias-location@:npm@oktarintentakel/jig@X.X.X
-</code></pre>
-<p>or using Yarn with GitHub repository</p>
-<pre class="prettyprint source lang-bash"><code>yarn add my-alias-location@oktarintentakel/jig#vX.X.X
+<p>In many cases (especially when installing directly from the GitHub repository) it makes sense to define an
+installation alias, to choose the folder inside <code>node_modules</code> yourself:</p>
+<pre class="prettyprint source lang-bash"><code>npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta3
 </code></pre>
 <p>or in <code>package.json</code></p>
 <pre class="prettyprint source lang-json"><code>{
-  &quot;dependencies&quot;: {
-      &quot;my-alias-location&quot; : &quot;npm:@oktarintentakel/jig@X.X.X&quot;
-  }
+	&quot;dependencies&quot; : {
+		&quot;my-alias-location&quot; : &quot;oktarintentakel/jig#v2.0.0-beta3&quot;
+	}
 }
 </code></pre>
-<p>or with Github repository</p>
-<pre class="prettyprint source lang-json"><code>{
-  &quot;dependencies&quot;: {
-      &quot;my-alias-location&quot; : &quot;oktarintentakel/jig#vX.X.X&quot;
-  }
-}
-</code></pre>
+<p>The load paths below then start at <code>node_modules/my-alias-location/</code> instead.</p>
 <h3>@client Package Separation</h3>
 <p>It may be a good idea, to generally split node and client packages up. Why? Client packages are delivered directly to
 the client and are executed and interpreted on the user's machine. So, these packages have a different set of rules
@@ -165,123 +158,305 @@ after a reevaluation of npm versions. This is a nightmare, because this means, t
 cross-browser testing you did may be invalid and since you are not seeing everything while developing all the time, your
 app may fall apart on certain devices, without you knowing.</p>
 <p>Another problem is sharing of packages between dev/build/hosting and frontend/client. Let's say both use lodash or q
-promises: both have to agree on the exact same version, that should not be changed frequently because of the afore
-mentioned problems. That is very unpractical for both usages and each should be able to use the version fitting its
-purpose, since they are used for different things on very different machines, even if it is the same package under the
-hood.</p>
+promises: both have to agree on the exact same version, that should not be changed frequently because of the
+aforementioned problems. That is very unpractical for both usages and each should be able to use the version fitting
+its purpose, since they are used for different things on very different machines, even if it is the same package under
+the hood.</p>
 <p>So I generally propose separating all npm packages, that are delivered to the client directly in any way into a specific
-<code>@client</code> package in <code>node_modules</code> using fixed versioning for these (I originally got the idea when I transitioned)
+<code>@client</code> package in <code>node_modules</code> using fixed versioning for these (I originally got the idea when I transitioned
 from bower to npm, reading the bower team's <a href="https://bower.io/blog/2017/how-to-migrate-away-from-bower/">ideas</a> about
-this.</p>
-<p>So, I propose to generally use an alias location for client packages, such as this
-(see previous point, for all/other options):</p>
+this).</p>
+<p>So, I propose to generally use an alias location for client packages, such as this:</p>
 <pre class="prettyprint source lang-json"><code>{
-  &quot;dependencies&quot;: {
-      &quot;@client/jig&quot; : &quot;oktarintentakel/jig#vX.X.X&quot;
-  }
+	&quot;dependencies&quot; : {
+		&quot;@client/jig&quot; : &quot;oktarintentakel/jig#v2.0.0-beta3&quot;
+	}
 }
 </code></pre>
-<h2>How Do I Include and Use This?</h2>
-<p>After installation, the first thing you should do, is to add the package to the includes of either Sass or Stylus, by
-adding <code>/source/scss</code>, <code>/source/scss-legacy</code> or <code>/source/stylus</code>, to be able to import jig like this:</p>
-<h3>SCSS (Dart Sass)</h3>
-<pre class="prettyprint source lang-scss"><code>@use 'jig' with ($JIG_CONFIG : $JIG_CONFIG);
+<h3>GitHub Packages</h3>
+<p>Releases are also published to GitHub Packages as <code>@oktarintentakel/jig</code>. GitHub requires a token for that registry
+even for public packages, which is why the repository URL above is the easier way. If you want it anyway, tell npm
+where <code>@oktarintentakel</code> lives and how to authenticate, in an <code>.npmrc</code> (in your home folder or next to your
+<code>package.json</code>), following GitHub's
+<a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#installing-a-package">documentation</a>:</p>
+<pre class="prettyprint source lang-ini"><code>@oktarintentakel:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=TOKEN
 </code></pre>
-<p>or (if you want to have more control about what to include)</p>
-<pre class="prettyprint source lang-scss"><code>@use 'jig/globals' with ($JIG_CONFIG : $JIG_CONFIG);
-// optional from here on
+<p>Then <code>npm install @oktarintentakel/jig@2.0.0-beta3</code> works as usual.</p>
+<h2>How Do I Include and Use This?</h2>
+<p>Add the folder of your preprocessor to its load paths, so jig can be imported by its name:</p>
+<ul>
+<li><strong>SCSS:</strong> <code>node_modules/@oktarintentakel/jig/source/scss</code>, e.g. <code>loadPaths</code> in Dart Sass' JS API or
+<code>--load-path</code> on the command line.</li>
+<li><strong>Legacy SCSS:</strong> <code>node_modules/@oktarintentakel/jig/source/scss-legacy</code>, the same way.</li>
+<li><strong>Stylus:</strong> <code>node_modules/@oktarintentakel/jig/source/stylus</code>, e.g. <code>.set('paths', […])</code> in Stylus' JS API or
+<code>--include</code> on the command line.</li>
+</ul>
+<h3>SCSS (Dart Sass)</h3>
+<pre class="prettyprint source lang-scss"><code>@use 'jig' as * with ($JIG_CONFIG : (
+	'breakpoints' : (
+		'small' : 0,
+		'medium' : 768px,
+		'large' : 1280px
+	)
+));
+
+
+
+.teasers {
+	@include content-holder($centered:true);
+	@include grid-container();
+
+	> .teaser {
+		@include grid-item(12);
+
+		@include breakpoint(medium){
+			@include grid-item(6);
+		}
+
+		@include breakpoint(large){
+			@include grid-item(4);
+		}
+	}
+}
+</code></pre>
+<p>or (if you want to have more control about what to include) the modules one by one, the config going to <code>globals</code>
+first, which every other module reads:</p>
+<pre class="prettyprint source lang-scss"><code>@use 'jig/globals' with ($JIG_CONFIG : $MY_CONFIG);
+// optional from here on, in this order of dependency
 @use 'jig/util';
 @use 'jig/breakpoints';
+@use 'jig/vars';
 @use 'jig/grid';
+@use 'jig/content';
 @use 'jig/spacing';
 </code></pre>
-<h3>Legacy SCSS (LibSass)</h3>
-<pre class="prettyprint source lang-scss"><code>@import 'jig';
+<p><strong>Hint:</strong> Without a load path, Dart Sass from 1.71 on resolves <code>@use 'pkg:@oktarintentakel/jig' with (…)</code> through the
+package's exports, if your build switches on its Node package importer (<code>importers : [new sass.NodePackageImporter()]</code>
+in the JS API, <code>--pkg-importer=node</code> on the command line). The package also exports every implementation on its own:
+<code>@oktarintentakel/jig/scss</code>, <code>/scss-legacy</code>, <code>/stylus</code> and <code>/stylus-plugin</code>. Whether your build tool lets you switch
+the importer on depends on the tool, which is why the load path is the default here.</p>
+<h3>Legacy SCSS</h3>
+<p>The config is a global variable, defined before the import:</p>
+<pre class="prettyprint source lang-scss"><code>$JIG_CONFIG: (
+	'breakpoints' : (
+		'small' : 0,
+		'medium' : 768px,
+		'large' : 1280px
+	)
+);
+
+@import 'jig';
 </code></pre>
-<p>or (if are below libsass 3.6, which does not allow index imports)</p>
+<p>or (if you are below LibSass 3.6, which does not allow index imports)</p>
 <pre class="prettyprint source lang-scss"><code>@import 'jig/_index';
 </code></pre>
 <p>or (if you want to have more control about what to include)</p>
 <pre class="prettyprint source lang-scss"><code>@import 'jig/globals';
+// optional from here on, in this order of dependency
 @import 'jig/util';
-// optional from here on
 @import 'jig/breakpoints';
-// optional, but depending on breakpoints
+@import 'jig/vars';
 @import 'jig/grid';
+@import 'jig/content';
 @import 'jig/spacing';
 </code></pre>
 <h3>Stylus</h3>
-<pre class="prettyprint source lang-stylus"><code>@require 'jig'
+<p>The config is a hash, defined before the require:</p>
+<pre class="prettyprint source lang-stylus"><code>$JIG_CONFIG = {
+	'breakpoints' : {
+		'small' : 0,
+		'medium' : 768px,
+		'large' : 1280px
+	}
+}
+
+@require 'jig'
+
+
+
+.teasers
+	content-holder($centered:true)
+	grid-container()
+
+	> .teaser
+		grid-item(12)
+
+		+breakpoint(medium)
+			grid-item(6)
+
+		+breakpoint(large)
+			grid-item(4)
 </code></pre>
 <p>or (if you want to have more control about what to include)</p>
 <pre class="prettyprint source lang-stylus"><code>@require 'jig/globals'
+// optional from here on, in this order of dependency
 @require 'jig/util'
-// optional from here on
 @require 'jig/breakpoints'
-// optional, but depending on breakpoints
+@require 'jig/vars'
 @require 'jig/grid'
+@require 'jig/content'
 @require 'jig/spacing'
 </code></pre>
-<p>But this is just the absolute minimum. Of course, you'll want to customize the grid and the layout, by providing
-detailed information about the structure you are trying to build. Also, we are still missing stuff like CSS
-normalization here, which we'd probably like to add.</p>
-<p>To see a complete setup, please have a look at the <code>docs/examples</code> folder and select the folder fitting for your
-preprocessor there. Inside, you should find a <code>main</code> file, outlining a complete setup as well as a <code>defines</code> file
-containing the example configuration for the provided examples, which you can find in the <code>examples</code> file in the same
-folder.</p>
-<p>The <code>defines</code> should include the above-mentioned <code>$JIG_CONFIG</code>, which contains the complete setup for jig, overwriting
-the default globals per base key. So, to configure jig, after installing it, you (most likely) will want to define
-a map/hash/object providing details about your setup.</p>
-<p>The default config looks like this (here as an SCSS map, translate to a hash for Stylus).</p>
+<p>For &quot;auto&quot; values inside breakpoint blocks, see Stylus and Auto Breakpoints.</p>
+<h3>Configuration</h3>
+<p>The config is optional, and so is every key in it: each top-level key you leave out, or set to null, keeps its
+default. A key you set replaces its default as a whole, so custom breakpoints are the complete list of breakpoints,
+not an addition to the default ones. The defaults (as an SCSS map, translate to a hash for Stylus):</p>
 <pre class="prettyprint source lang-scss"><code>$JIG_CONFIG: (
-  'breakpoints' : (
-    'small' : 0,
-    'medium' : 768px,
-    'large' : 1280px
-  ),
-  'print-breakpoint' : 'large',
-  'grid' : (
-    'columns' : 12,
-    'gutters' : (
-      'horizontal' : (
-        'small' : 20px,
-        'medium' : 30px,
-        'large' : 40px
-      ),
-      'vertical' : 20px
-    )
-  ),
-  'spacing' : (
-    'sm' : (
-      'small' : 1rem,
-      'medium' : 2rem,
-      'large' : 3rem
-    ),
-    'md' : (
-      'small' : 2rem,
-      'medium' : 3rem,
-      'large' : 5rem
-    ),
-    'l' : (
-      'small' : 3rem,
-      'medium' : 5rem,
-      'large' : 8rem
-    )
-  ),
-  'content' : (
-    'padding' : (
-      'small' : 20px,
-      'medium' : 40px,
-      'large' : 80px
-    ),
-    'max-width' : 1600px,
-    'base-font-size' : 16px
-  )
+	'breakpoints' : (
+		'small' : 0,
+		'medium' : 768px,
+		'large' : 1280px
+	),
+	// defaults to &quot;large&quot;, or to the largest breakpoint if there is no &quot;large&quot;
+	'print-breakpoint' : 'large',
+	'grid' : (
+		'columns' : 12,
+		'gutters' : (
+			'horizontal' : (
+				'small' : 20px,
+				'medium' : 30px,
+				'large' : 40px
+			),
+			'vertical' : 20px
+		)
+	),
+	'spacing' : (
+		'sm' : (
+			'small' : 1rem,
+			'medium' : 2rem,
+			'large' : 3rem
+		),
+		'md' : (
+			'small' : 2rem,
+			'medium' : 3rem,
+			'large' : 5rem
+		),
+		'l' : (
+			'small' : 3rem,
+			'medium' : 5rem,
+			'large' : 8rem
+		)
+	),
+	'content' : (
+		'padding' : (
+			'small' : 20px,
+			'medium' : 40px,
+			'large' : 80px
+		),
+		// optional and not set by default, only rendered if set
+		'min-width' : null,
+		'max-width' : 1600px,
+		'base-font-size' : 16px
+	),
+	// true switches on the CSS vars, see Values or Vars?
+	'vars' : false
 );
 </code></pre>
-<p>To provide a custom configuration, a constant such as this (with each top-level key bein optional), has to be provided
-to <code>globals</code>, or, in case of Stylus and legacy SCSS, defined before including <code>globals</code>.</p>
 <p>By the way: you may also use the constant name <code>$jig---config</code> or, for Stylus, leave out the leading <code>$</code> in both cases.</p>
+<p>To see a complete setup, have a look at the <code>docs/examples</code> folder: every implementation has its own folder there,
+with a <code>defines</code> file holding the examples' config, a <code>main</code> and a <code>main-vars</code> file putting everything together, and
+one file per example.</p>
+<h2>Values or Vars?</h2>
+<p>jig works with your preprocessor's values by default: every responsive value (gutters, content paddings, spacings) is
+compiled into the CSS, with a media query wherever it changes. With <code>'vars' : true</code> in the config, jig defines these
+values once as CSS vars instead, and its mixins reference them, so the browser follows the breakpoints:</p>
+<pre class="prettyprint source lang-scss"><code>@use 'jig' as * with ($JIG_CONFIG : ('vars' : true));
+
+:root {
+	// --jig-gutter-horizontal, --jig-gutter-vertical, --jig-content-padding, --jig-spacing-&lt;size>, per breakpoint
+	@include define-vars();
+}
+
+.sidebar {
+	@include grid-container();
+
+	// a var follows the breakpoint by itself, and can be overridden per element
+	padding: gutter-var();
+}
+</code></pre>
+<p>The rule of thumb: what should follow the breakpoint is a <code>*-var()</code> (<code>gutter-var()</code>, <code>content-padding-var()</code>,
+<code>spacing-var()</code>), while a real number for maths, conditions or media queries stays a <code>*-value()</code> with its breakpoint
+named. With vars switched on, <code>*-value()</code> with &quot;auto&quot; warns, since the matching <code>*-var()</code> does that job better.</p>
+<p>Vars cost nothing in browser support (every grid-capable browser has them), and they shine where a value changes per
+component: override <code>--jig-gutter-horizontal</code> on a nested grid, and its gaps and everything inside using <code>gutter-var()</code>
+follow. The examples page shows every example both ways.</p>
+<h2>Stylus and Auto Breakpoints</h2>
+<p>Inside a breakpoint block, jig's <code>*-value()</code> helpers default to &quot;auto&quot;: the breakpoint of the block they are in. SCSS
+gets this for free, since Sass runs a mixin before its content block. Stylus does it the other way round: it evaluates
+a block before the block mixin around it, and never again, so <code>+breakpoint(medium)</code> comes too late to tell the values
+inside which breakpoint they are in.</p>
+<p>jig gives you two ways to handle this:</p>
+<ul>
+<li>
+<p><strong>Name the breakpoint up front,</strong> with <code>set-auto-breakpoint()</code> right before the block, and <code>+breakpoint()</code> without
+a name renders the breakpoint you set, so you write it once:</p>
+<pre class="prettyprint source lang-stylus"><code>.grid
+	set-auto-breakpoint(medium)
+	+breakpoint()
+		padding gutter-value()
+</code></pre>
+<p>Passing the breakpoint to the value itself works as well: <code>gutter-value($breakpoint:medium)</code>. jig's guard checks
+every block and fails loudly on an &quot;auto&quot; value that resolved to another breakpoint than the block's, so a
+forgotten set never renders a wrong value silently.</p>
+</li>
+<li>
+<p><strong>Use the plugin,</strong> which makes &quot;auto&quot; in breakpoint blocks work exactly like in SCSS, for renderers using it:</p>
+<pre class="prettyprint source lang-js"><code>import stylus from 'stylus';
+import {jigStylusPlugin} from '@oktarintentakel/jig/stylus-plugin';
+
+stylus(source).use(jigStylusPlugin()).render();
+</code></pre>
+<p>Pass your Stylus module as <code>jigStylusPlugin({stylus})</code>, if the plugin might resolve a different copy than your build
+uses.</p>
+</li>
+</ul>
+<p>The rule behind &quot;auto&quot;, the same in SCSS, in legacy SCSS and in Stylus with the plugin: a block with a single named
+breakpoint resolves &quot;auto&quot; to it, any other block keeps the surrounding one; <code>set-auto-breakpoint()</code> applies to the
+very next block, at any depth, which uses it up; and every block restores the auto breakpoint it found, so &quot;auto&quot;
+values after a nested block still belong to the outer one.</p>
+<p>Two more things to know in Stylus:</p>
+<ul>
+<li><strong>Blocks passed through your own mixins</strong> into <code>+breakpoint()</code> need the set before your mixin's call, since Stylus
+evaluates the block where it is written.</li>
+<li><strong>Stylus writes a selector's declarations before its nested media queries,</strong> while Sass keeps source order. A
+property set both before and after a nested breakpoint block therefore wins at different widths in Stylus than in
+Sass; set it in one place only.</li>
+</ul>
+<h2>Legacy SCSS</h2>
+<p>The legacy implementation keeps the LibSass syntax (<code>@import</code>, global functions) for toolchains that cannot use the
+module system. It is built and tested with Dart Sass, where it needs these deprecations silenced: <code>import</code>,
+<code>global-builtin</code>, <code>if-function</code> and <code>slash-div</code> (<code>silenceDeprecations</code> in the JS API, <code>--silence-deprecation</code> on the
+command line).</p>
+<ul>
+<li><strong>LibSass itself</strong> hoists a rule's declarations above the media queries emitted inside it, Dart Sass keeps source
+order; jig's own mixins are not affected.</li>
+<li><strong>Two deliberate differences</strong> to the SCSS implementation: <code>map-get-deep()</code> is public in legacy SCSS only (LibSass'
+<code>map-get</code> takes a single key), and <code>util.if()</code> exists in SCSS only (legacy SCSS cannot shadow the built-in <code>if()</code>).</li>
+</ul>
+<h2>Browser Baseline</h2>
+<p>jig's output keeps to CSS grid level 1 on purpose, for the widest support: <code>grid-column-gap</code> and <code>grid-row-gap</code>, no
+subgrid, no container queries, no <code>:has()</code>, no nesting. Media queries use em (see the last question below). CSS vars
+are used only when you switch them on, and every grid-capable browser has them.</p>
+<h2>Upgrading to 2.0.0</h2>
+<p>2.0.0 is a major release, so some things break:</p>
+<ul>
+<li><strong>&quot;attribute&quot; is now &quot;property&quot;</strong> everywhere, since CSS has properties: <code>property-for-breakpoints</code>,
+<code>properties-for-breakpoints</code>, <code>overwrite-breakpoint-for-property</code>, <code>overwrite-breakpoint-for-properties</code>,
+<code>spacing-based-property</code> and <code>spacing-based-properties</code>, and the parameters likewise (<code>$property</code>, <code>$properties</code>,
+<code>$property-name</code>), which breaks keyword arguments too.</li>
+<li><strong><code>content-holder()</code>:</strong> a padded holder sets its max width per breakpoint, with that breakpoint's padding, so its
+content never gets wider than the configured max width; an unpadded holder (<code>$padded:false</code>) keeps exactly the
+configured content widths instead of adding a padding it does not apply.</li>
+<li><strong><code>overwrite-breakpoint*</code></strong> apply to print as well.</li>
+<li><strong><code>breakpoint()</code> without a breakpoint</strong> renders the breakpoint of a <code>set-auto-breakpoint()</code> right before it, and
+fails without one.</li>
+<li><strong>Stylus fails loudly</strong> on &quot;auto&quot; values a breakpoint block cannot resolve (see Stylus and Auto Breakpoints).</li>
+<li><strong>The config:</strong> a missing config, and in Stylus null sub-configs, fall back to the defaults.</li>
+<li><strong>The package</strong> ships only <code>source/</code>, the licence and this readme, with subpath exports per implementation.</li>
+<li><strong>Legacy SCSS</strong> is built and tested with Dart Sass; node-sass is no longer supported, LibSass syntax still is.</li>
+</ul>
 <h2>Versioning</h2>
 <p>I'm using semver, so majors are definitely breaking, minors may be breaking and bugfixes should never break anything.</p>
 <h2>Is This Any Good, Why Should I Use This?</h2>
@@ -291,10 +466,10 @@ this and do you have notoriously bad memory concerning stuff like grid notation?
 <p>Yes to all? Then this might by your package indeed.</p>
 <p>Anyway, this is a rather compact and streamlined package without much fluff. So, in theory you could even just give it
 a spin and, if it does not bring to the table what you need, you can even replace it fairly easy with Foundation again.</p>
-<h2>Why are the media queries/breakpoints in this project using em instead of rem or px?</h2>
-<p><a href="https://zellwk.com/blog/media-query-units/">https://zellwk.com/blog/media-query-units/</a></p>
-<p>TLDR: em is the only unit without browser bugs, which behaves as expected on changes like zooming
-or changing the browsers base font size.</p></article>
+<h2>Why Are the Media Queries in This Project Using em Instead of rem or px?</h2>
+<p><a href="https:%5C/%5C/zellwk.com/blog/media-query-units/">https://zellwk.com/blog/media-query-units/</a></p>
+<p>TLDR: em is the only unit without browser bugs, which behaves as expected on changes like zooming or changing the
+browser's base font size.</p></article>
     </section>
 
 
@@ -311,10 +486,19 @@ or changing the browsers base font size.</p></article>
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Nov 27 2026 22:57:02 GMT+0000 (Coordinated Universal Time)
+    Generated by <a href="https://github.com/jsdoc/jsdoc" rel="noopener">JSDoc 4.0.5</a>
 </footer>
 
-<script> prettyPrint(); </script>
+<script>
+    prettyPrint();
+
+    // marks the page in the navigation, which jsdoc renders the same for every page
+    document.querySelectorAll('nav a').forEach(function(link){
+        if( link.pathname === window.location.pathname ){
+            link.setAttribute('aria-current', 'page');
+        }
+    });
+</script>
 <script src="scripts/linenumber.js"> </script>
 </body>
 </html>

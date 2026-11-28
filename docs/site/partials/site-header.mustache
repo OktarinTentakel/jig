@@ -1,0 +1,21 @@
+{{!
+	The header of every site page: logo, the three pages, GitHub and the theme switch. `rootPath` leads from the page
+	to docs/, `assetsPath` to docs/assets/; the `is…Page` flag of the current page marks its link. The theme switch
+	stays hidden without JS, where the system's theme applies.
+}}
+<header class="site-header">
+	<a class="brand" href="{{rootPath}}">
+		<img src="{{assetsPath}}img/jig-mark.png" alt="jig" width="470" height="540"/>
+	</a>
+
+	<nav class="site-nav" aria-label="Site">
+		<a href="{{rootPath}}"{{#isIntroPage}} aria-current="page"{{/isIntroPage}}>Intro</a>
+		<a href="{{rootPath}}examples/"{{#isExamplesPage}} aria-current="page"{{/isExamplesPage}}>Examples</a>
+		<a href="{{rootPath}}reference/"{{#isReferencePage}} aria-current="page"{{/isReferencePage}}>Reference</a>
+	</nav>
+
+	<div class="tools">
+		<a class="github" href="https://github.com/OktarinTentakel/jig" rel="noopener">GitHub</a>
+		<button class="theme-switch" type="button" hidden>Theme: <span class="value">auto</span></button>
+	</div>
+</header>

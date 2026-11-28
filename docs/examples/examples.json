@@ -1,0 +1,22 @@
+[
+	{
+		"name" : "basic-grid",
+		"title" : "Basic Grid",
+		"description" : "Twelve columns, gutters that grow with the viewport, and items spanning columns per breakpoint. Tile 3 lights up in a <code>medium down</code> range, and the surface takes another tint at every breakpoint, set with <code>properties-for-breakpoints()</code>."
+	},
+	{
+		"name" : "advanced-grid",
+		"title" : "Advanced Grid",
+		"description" : "Row spans, explicit starts and ends, alignments inside the cell, reordering, and tiles leaving their cells on purpose through widths and a transform. The space above the grid is responsive spacing."
+	},
+	{
+		"name" : "real-world-grid",
+		"title" : "Real World Grid",
+		"description" : "A page as a site might build it: stage and footer break out of the grid's padding with negative gutter margins, the navbar spans two rows, the content is a nested grid, and the hint overlaps the content above it."
+	},
+	{
+		"name" : "editorial-grid",
+		"title" : "Editorial Grid",
+		"description" : "An article page with what the others leave out. The band spans the full width while its title lines up with the article, through an unpadded <code>content-holder()</code>. The figure breaks out of the content padding, the pull quote is placed with <code>set-auto-breakpoint()</code> and a nameless <code>breakpoint()</code>, and the sidebar is a tighter grid of its own: its cards stack in a <code>medium only</code> range, and the notice wins at every breakpoint through <code>overwrite-breakpoint()</code>. In CSS vars mode, the sidebar overrides the gutter vars instead, and everything inside follows."
+	}
+]

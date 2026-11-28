@@ -1,0 +1,25 @@
+//
+// ~EXAMPLES: LEGACY SCSS, CSS VARS~
+//
+// The examples with jig's CSS vars switched on, imported into their own scope class, so they share the page with
+// every other implementation and mode. define-vars() writes the vars onto that class; everything inside reads them.
+//
+
+
+
+@import 'defines';
+
+$JIG_CONFIG: map-merge($JIG_CONFIG, ('vars' : true));
+
+@import 'jig/_index';
+
+
+
+.implementation-scss-legacy-vars {
+	@include define-vars();
+
+	@import 'examples-vars/basic-grid';
+	@import 'examples-vars/advanced-grid';
+	@import 'examples-vars/real-world-grid';
+	@import 'examples-vars/editorial-grid';
+}

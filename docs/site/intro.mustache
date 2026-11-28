@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+{{{generatedNotice}}}
+{{!
+	The intro, the site's home page at docs/index.html: what jig is, what it offers, how to start, and its
+	implementations. The getting-started snippets are real files in docs/site/snippets/, compiled at build time; the CSS
+	shown is what the SCSS snippet compiles to.
+}}
+
+<html lang="en">
+	<head>
+		{{> site-head}}
+		<meta name="description" content="jig: classic column grids on native CSS grid, as mixins for SCSS, legacy SCSS and Stylus."/>
+
+		<title>jig · classic column grids on native CSS grid</title>
+	</head>
+
+	<body class="intro-page">
+		{{> site-header}}
+
+		<main>
+			<section class="intro-hero" aria-labelledby="intro-title">
+				<div class="copy">
+					<h1 id="intro-title">Classic column grids, on <em>native CSS&nbsp;grid</em>.</h1>
+					<p class="lede">
+						jig is a small mixin library for SCSS, legacy SCSS and Stylus. Columns, gutters, breakpoints,
+						content widths and spacings come from one config; the mixins turn them into plain CSS grid,
+						readable and conservative, for every browser that has grid at all.
+					</p>
+					<p class="actions">
+						<a class="action-link primary" href="{{rootPath}}examples/">See the examples</a>
+						<a class="action-link" href="{{rootPath}}reference/">Read the reference</a>
+						<a class="action-link" href="https://github.com/OktarinTentakel/jig" rel="noopener">GitHub</a>
+					</p>
+				</div>
+
+				<div class="showcase">
+					<div class="grid-showcase" role="img" aria-label="A twelve column grid with tiles spanning columns, itself built with jig">
+						<span class="tile"></span>
+						<span class="tile"></span>
+						<span class="tile"></span>
+						<span class="tile"></span>
+						<span class="tile"></span>
+						<span class="tile"></span>
+						<span class="tile"></span>
+					</div>
+				</div>
+			</section>
+
+			<section aria-labelledby="features-title">
+				<h2 id="features-title">What's in the Box</h2>
+				<p>
+					Familiar names, if you know Foundation or Bootstrap: you describe the layout semantically, per
+					component, and jig writes the grid, the media queries and the maths.
+				</p>
+
+				<ul class="feature-list">
+					{{#features}}
+					<li class="feature">
+						<h3>{{title}}</h3>
+						<p>{{{description}}}</p>
+						<p class="names"><a href="{{rootPath}}reference/#scss/{{page}}">{{linkLabel}}</a></p>
+					</li>
+					{{/features}}
+				</ul>
+			</section>
+
+			<section aria-labelledby="start-title">
+				<h2 id="start-title">Getting Started</h2>
+				<p>
+					Install the package, point your preprocessor at it, configure jig once, and describe your
+					components. Every config key is optional, missing ones keep jig's defaults. The
+					<a href="https://github.com/OktarinTentakel/jig#readme" rel="noopener">readme</a> covers aliases,
+					legacy SCSS and the Stylus plugin in detail.
+				</p>
+
+				<h3>What jig Needs</h3>
+				<ul class="precondition-list">
+					<li>
+						<strong>A preprocessor:</strong> Dart Sass for SCSS, Stylus for Stylus; jig is built and tested
+						with Dart Sass {{sassVersion}} and Stylus {{stylusVersion}}. Legacy SCSS keeps the LibSass syntax
+						for older toolchains; compiled with Dart Sass, it needs the deprecations <code>import</code>,
+						<code>global-builtin</code>, <code>if-function</code> and <code>slash-div</code> silenced.
+					</li>
+					<li>
+						<strong>jig's sources in the load paths:</strong> the installed package's <code>source/scss</code>,
+						<code>source/scss-legacy</code> or <code>source/stylus</code>, in Sass' <code>loadPaths</code> or
+						Stylus' <code>paths</code>, so <code>@use 'jig'</code> and <code>@require 'jig'</code> find it.
+						npm installs the package under its name, <code>node_modules/@oktarintentakel/jig/</code>.
+					</li>
+					<li>
+						<strong><code>box-sizing: border-box</code></strong> on the elements jig lays out:
+						<code>content-holder()</code> counts its padding into the widths it sets.
+					</li>
+					<li>
+						<strong>Browsers with CSS grid:</strong> the output keeps to grid level 1 on purpose
+						(<code>grid-column-gap</code>, no subgrid, no nesting). The CSS vars mode adds CSS vars, which
+						every grid-capable browser has.
+					</li>
+					<li>
+						<strong>In Stylus, a breakpoint for "auto" values:</strong> Stylus evaluates a block before the
+						breakpoint mixin around it, so "auto" values inside breakpoint blocks need a
+						<code>set-auto-breakpoint()</code> right before the block, or the optional plugin:
+						<code>renderer.use(jigStylusPlugin())</code>, imported from
+						<code>@oktarintentakel/jig/stylus-plugin</code>.
+					</li>
+				</ul>
+
+				<div class="snippet-list">
+					<figure class="snippet wide">
+						<figcaption>Install from the GitHub repository, pinned to a release tag</figcaption>
+						<pre><code>npm install oktarintentakel/jig#v{{version}}</code></pre>
+					</figure>
+
+					{{#snippets}}
+					<figure class="snippet">
+						<figcaption>{{caption}}</figcaption>
+						<pre><code class="hljs language-{{language}}">{{{code}}}</code></pre>
+					</figure>
+					{{/snippets}}
+
+					<p class="snippet-note">
+						<strong>Alternatively, without a load path:</strong> from Dart Sass 1.71 on, Sass resolves
+						<code>@use 'pkg:@oktarintentakel/jig' as * with (…);</code> through the package's exports, if
+						your build switches on its Node package importer (<code>importers : [new
+						sass.NodePackageImporter()]</code> in the JS API, <code>--pkg-importer=node</code> on the command
+						line). Whether and how your build tool lets you do that depends on the tool, which is why the load
+						path above is the default.
+					</p>
+
+					<figure class="snippet wide output">
+						<figcaption>What the SCSS above compiles to</figcaption>
+						<pre><code class="hljs language-css">{{{compiledSnippet}}}</code></pre>
+					</figure>
+				</div>
+			</section>
+
+			<section aria-labelledby="implementations-title">
+				<h2 id="implementations-title">One API, Four Ways to Use It</h2>
+				<p>
+					The same mixins, names, defaults and error messages in every implementation, checked by tests that
+					compile the same fixtures in each and compare the CSS. The examples page shows it side by side.
+				</p>
+
+				<ul class="implementation-list">
+					<li class="implementation">
+						<h3>SCSS</h3>
+						<p>Dart Sass with the module system: <code>@use</code>, namespaces and <code>sass:*</code> modules.</p>
+					</li>
+					<li class="implementation">
+						<h3>Legacy SCSS</h3>
+						<p>LibSass-compatible syntax with <code>@import</code> and global functions, for older toolchains.</p>
+					</li>
+					<li class="implementation">
+						<h3>Stylus</h3>
+						<p>Plain Stylus; a guard catches "auto" values a breakpoint block cannot resolve yet.</p>
+					</li>
+					<li class="implementation">
+						<h3>Stylus + Plugin</h3>
+						<p>An optional plugin that makes "auto" values in breakpoint blocks work just like in SCSS.</p>
+					</li>
+				</ul>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<p>
+				jig {{version}} · MIT licence · by {{author}} ·
+				<a href="https://github.com/OktarinTentakel/jig" rel="noopener">GitHub</a>
+			</p>
+		</footer>
+	</body>
+</html>

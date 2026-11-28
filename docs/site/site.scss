@@ -1,0 +1,1288 @@
+//
+// ~SITE~
+//
+// The look of the site: the intro, the examples page with its frame, and the reference page around the jsdoc
+// references (which get their own stylesheet, jsdoc.scss, on the same tokens). The examples themselves hold jig layout
+// only and reference the tokens (`--tile`, `--highlight`, `--surface-<breakpoint>`), so their source views stay about
+// the grid.
+//
+// Built with jig and the examples' own config, so the site breaks where the examples do.
+//
+
+
+
+//###[ IMPORTS ]########################################################################################################
+
+@use '../examples/scss/defines';
+@use 'jig' as * with ($JIG_CONFIG : defines.$JIG_CONFIG);
+@use 'tokens';
+
+
+
+//###[ CONSTANTS ]######################################################################################################
+
+// tiles take these in turn, so neighbours always differ; the highlight is none of them
+$TILE_PALETTE_SIZE: 8;
+
+$FONT_STACK: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$MONO_FONT_STACK: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+// the width of a drag handle beside the examples frame
+$HANDLE_WIDTH: 14px;
+
+
+
+//###[ THEME ]##########################################################################################################
+
+@include tokens.render-theme();
+
+
+
+//###[ BASE ]###########################################################################################################
+
+html {
+	// jig's content-holder() counts its padding into the widths it sets, which only holds with border-box
+	box-sizing: border-box;
+
+	// switching implementations or widths restores the scroll position itself (see examples-page.js); the browser's
+	// own anchoring would pick another anchor and fight it
+	overflow-anchor: none;
+}
+
+
+
+*,
+*::before,
+*::after {
+	box-sizing: inherit;
+}
+
+
+
+body {
+	margin: 0;
+
+	color: var(--text);
+	font-family: $FONT_STACK;
+	font-size: 1rem;
+	line-height: 1.55;
+
+	background-color: var(--page);
+}
+
+
+
+a {
+	color: var(--accent-text);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+
+
+
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+
+
+code,
+pre,
+kbd {
+	font-family: $MONO_FONT_STACK;
+	font-size: 0.875em;
+}
+
+
+
+kbd {
+	padding: 0 0.3em;
+	border: 1px solid var(--line-strong);
+	border-radius: 3px;
+
+	font-size: 0.75em;
+}
+
+
+
+::selection {
+	background-color: var(--accent-soft);
+}
+
+
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+
+
+//###[ CODE ]###########################################################################################################
+
+// the token classes highlight.js writes at build time (see tasks/examples.js), coloured from the tokens
+.hljs {
+	.hljs-comment {
+		color: var(--code-comment);
+		font-style: italic;
+	}
+
+	.hljs-keyword {
+		color: var(--code-keyword);
+	}
+
+	.hljs-string {
+		color: var(--code-string);
+	}
+
+	.hljs-number {
+		color: var(--code-value);
+	}
+
+	.hljs-variable {
+		color: var(--code-variable);
+	}
+
+	.hljs-attribute {
+		color: var(--code-property);
+	}
+
+	.hljs-selector-class,
+	.hljs-selector-tag,
+	.hljs-selector-id,
+	.hljs-selector-pseudo,
+	.hljs-selector-attr {
+		color: var(--code-selector);
+	}
+
+	.hljs-built_in {
+		color: var(--code-function);
+	}
+}
+
+
+
+//###[ CONTROLS ]#######################################################################################################
+
+// a row of buttons acting as one control, the pressed one filled with ink
+%segmented-control {
+	display: inline-flex;
+
+	border: 1px solid var(--line-strong);
+	border-radius: 6px;
+
+	overflow: hidden;
+
+	> button,
+	> a {
+		display: inline-flex;
+		align-items: center;
+
+		padding: 0.3rem 0.65rem;
+		border: 0;
+
+		cursor: pointer;
+
+		color: var(--text);
+		font: inherit;
+		font-size: 0.8125rem;
+		text-decoration: none;
+		white-space: nowrap;
+
+		background-color: transparent;
+	}
+
+	> button:hover,
+	> a:hover {
+		background-color: var(--raised);
+	}
+
+	> button + button,
+	> a + a {
+		border-left: 1px solid var(--line-strong);
+	}
+
+	> button > kbd {
+		margin-right: 0.4rem;
+
+		color: var(--muted);
+	}
+
+	> button[aria-pressed='true'],
+	> a[aria-current='true'] {
+		color: var(--on-pressed);
+
+		background-color: var(--pressed);
+	}
+
+	> button[aria-pressed='true'] > kbd {
+		border-color: currentColor;
+
+		color: inherit;
+	}
+}
+
+
+
+// a link styled as a button: filled for the main action, outlined for the others
+.action-link {
+	display: inline-flex;
+	align-items: center;
+
+	padding: 0.6rem 1.1rem;
+	border: 1px solid var(--line-strong);
+	border-radius: 6px;
+
+	color: var(--text);
+	font-weight: 600;
+	text-decoration: none;
+
+	background-color: var(--panel);
+
+	&:hover {
+		border-color: var(--text);
+	}
+}
+
+
+
+.action-link.primary {
+	border-color: var(--accent-strong);
+
+	color: var(--on-accent);
+
+	background-color: var(--accent-strong);
+
+	&:hover {
+		border-color: var(--accent);
+
+		background-color: var(--accent);
+	}
+}
+
+
+
+//###[ SITE HEADER ]####################################################################################################
+
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.5rem;
+
+	padding: 0.5rem 1rem;
+	border-bottom: 1px solid var(--line);
+
+	background-color: var(--panel);
+
+	> .brand {
+		display: block;
+	}
+
+	> .brand > img {
+		display: block;
+
+		width: auto;
+		height: 34px;
+
+		filter: var(--logo-filter);
+		mix-blend-mode: var(--logo-blend);
+	}
+
+	> .site-nav {
+		display: flex;
+		gap: 0.25rem 1.25rem;
+	}
+
+	> .site-nav > a {
+		padding: 0.25rem 0;
+		border-bottom: 2px solid transparent;
+
+		color: var(--muted);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	> .site-nav > a:hover {
+		color: var(--text);
+	}
+
+	> .site-nav > a[aria-current='page'] {
+		border-bottom-color: var(--accent);
+
+		color: var(--text);
+	}
+
+	> .tools {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+
+		margin-left: auto;
+
+		font-size: 0.875rem;
+	}
+
+	> .tools > .github {
+		color: var(--muted);
+		text-decoration: none;
+	}
+
+	> .tools > .github:hover {
+		color: var(--text);
+	}
+
+	> .tools > .theme-switch {
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 6px;
+
+		cursor: pointer;
+
+		color: var(--text);
+		font: inherit;
+		font-size: 0.8125rem;
+
+		background-color: transparent;
+	}
+
+	> .tools > .theme-switch:hover {
+		background-color: var(--raised);
+	}
+
+	> .tools > .theme-switch > .value {
+		font-weight: 600;
+	}
+}
+
+
+
+//###[ INTRO PAGE ]#####################################################################################################
+
+.intro-page {
+	> main > section {
+		@include content-holder($centered:true);
+		@include spacing-based-properties((
+			'padding-top' : 'xl',
+			'padding-bottom' : 'xl'
+		));
+	}
+
+	> main > section + section {
+		border-top: 1px solid var(--line);
+	}
+
+	> main > section > h2 {
+		margin: 0 0 0.75rem 0;
+
+		font-size: 1.75rem;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+	}
+
+	> main > section > p {
+		max-width: 44rem;
+		margin: 0 0 1rem 0;
+
+		color: var(--muted);
+	}
+}
+
+
+
+.intro-hero {
+	@include grid-container();
+
+	align-items: center;
+
+	> .copy {
+		@include grid-item(12);
+	}
+
+	> .copy > h1 {
+		margin: 0 0 1rem 0;
+
+		font-size: 2.25rem;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	> .copy > h1 > em {
+		color: var(--accent);
+		font-style: normal;
+	}
+
+	> .copy > .lede {
+		max-width: 36rem;
+		margin: 0 0 1.5rem 0;
+
+		color: var(--muted);
+		font-size: 1.125rem;
+	}
+
+	> .copy > .actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+
+		margin: 0;
+	}
+
+	> .showcase {
+		@include grid-item(12);
+	}
+
+	@include breakpoint(medium){
+		> .copy > h1 {
+			font-size: 3rem;
+		}
+	}
+
+	@include breakpoint(large){
+		> .copy {
+			@include grid-item(6);
+		}
+
+		> .showcase {
+			@include grid-item(6);
+		}
+	}
+}
+
+
+
+// the hero's picture is a jig grid itself: twelve columns, tiles spanning them differently at every breakpoint
+.grid-showcase {
+	@include grid-container();
+
+	padding: 12px;
+	border-radius: 10px;
+
+	background:
+		repeating-linear-gradient(
+			90deg,
+			var(--guide) 0,
+			var(--guide) calc((100% - 11 * 10px) / 12),
+			transparent calc((100% - 11 * 10px) / 12),
+			transparent calc((100% - 11 * 10px) / 12 + 10px)
+		)
+		content-box,
+		var(--surface)
+	;
+
+	// the gradient draws the columns, so the gaps stay fixed here instead of following the breakpoints
+	@include overwrite-breakpoint-for-property(grid-column-gap, 10px);
+
+	> .tile {
+		@include grid-item(6);
+
+		height: 48px;
+		border-radius: 4px;
+		box-shadow: inset 0 0 0 2px var(--tile-edge);
+
+		background-color: var(--tile);
+	}
+
+	> .tile:nth-child(1) {
+		@include grid-item(12);
+
+		height: 64px;
+	}
+
+	// the palette in the same order as in the examples, and like there, one tile highlighted
+	@for $i from 1 through $TILE_PALETTE_SIZE {
+		> .tile:nth-child(#{$TILE_PALETTE_SIZE}n + #{$i}) {
+			--tile: var(--tile-#{$i});
+		}
+	}
+
+	> .tile:nth-child(3) {
+		--tile: var(--highlight);
+	}
+
+	@include breakpoint(medium){
+		> .tile:nth-child(2),
+		> .tile:nth-child(3),
+		> .tile:nth-child(4) {
+			@include grid-item(4);
+		}
+
+		> .tile:nth-child(5) {
+			@include grid-item(8);
+		}
+
+		> .tile:nth-child(6) {
+			@include grid-item(4, $row-span:2);
+
+			height: auto;
+		}
+
+		> .tile:nth-child(7) {
+			@include grid-item(8);
+		}
+	}
+}
+
+
+
+.feature-list {
+	@include grid-container();
+
+	margin: 1.5rem 0 0 0;
+	padding: 0;
+
+	list-style: none;
+
+	> .feature {
+		@include grid-item(12);
+
+		padding: 1.25rem;
+		border: 1px solid var(--line);
+		border-top: 3px solid var(--accent);
+		border-radius: 8px;
+
+		background-color: var(--panel);
+	}
+
+	> .feature > h3 {
+		margin: 0 0 0.5rem 0;
+
+		font-size: 1.125rem;
+	}
+
+	> .feature > p {
+		margin: 0 0 0.75rem 0;
+
+		color: var(--muted);
+		font-size: 0.9375rem;
+	}
+
+	> .feature > .names {
+		margin: 0;
+
+		font-size: 0.8125rem;
+	}
+
+	@include breakpoint(medium){
+		> .feature {
+			@include grid-item(6);
+		}
+	}
+
+	@include breakpoint(large){
+		> .feature {
+			@include grid-item(4);
+		}
+	}
+}
+
+
+
+.precondition-list {
+	@include grid-container();
+
+	margin: 0;
+	padding: 0;
+
+	list-style: none;
+
+	> li {
+		@include grid-item(12);
+
+		padding-left: 0.9rem;
+		border-left: 3px solid var(--accent);
+
+		color: var(--muted);
+		font-size: 0.9375rem;
+	}
+
+	> li > strong {
+		color: var(--text);
+	}
+
+	@include breakpoint(large){
+		> li {
+			@include grid-item(6);
+		}
+	}
+}
+
+
+
+.snippet-list {
+	@include grid-container();
+
+	margin-top: 1.5rem;
+
+	> .snippet {
+		@include grid-item(12);
+
+		margin: 0;
+	}
+
+	> .snippet > figcaption {
+		margin-bottom: 0.4rem;
+
+		color: var(--muted);
+		font-size: 0.8125rem;
+		font-weight: 600;
+	}
+
+	> .snippet > pre {
+		margin: 0;
+		padding: 1rem;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+
+		overflow: auto;
+
+		line-height: 1.5;
+		tab-size: 4;
+
+		background-color: var(--code);
+	}
+
+	// compiled CSS runs long, the sources above it matter more
+	> .snippet.output > pre {
+		max-height: 24rem;
+	}
+
+	> .snippet-note {
+		@include grid-item(12);
+
+		margin: 0;
+		padding: 0.75rem 1rem;
+		border-left: 3px solid var(--line-strong);
+
+		color: var(--muted);
+		font-size: 0.9375rem;
+
+		background-color: var(--raised);
+	}
+
+	> .snippet-note > strong {
+		color: var(--text);
+	}
+
+	@include breakpoint(large){
+		> .snippet {
+			@include grid-item(6);
+		}
+
+		> .snippet.wide {
+			@include grid-item(12);
+		}
+	}
+}
+
+
+
+.implementation-list {
+	@include grid-container();
+
+	margin: 1.5rem 0 0 0;
+	padding: 0;
+
+	list-style: none;
+
+	> .implementation {
+		@include grid-item(12);
+
+		padding: 1rem 1.25rem;
+		border-left: 3px solid var(--line-strong);
+
+		background-color: var(--raised);
+	}
+
+	> .implementation > h3 {
+		margin: 0 0 0.25rem 0;
+
+		font-size: 1rem;
+	}
+
+	> .implementation > p {
+		margin: 0;
+
+		color: var(--muted);
+		font-size: 0.9375rem;
+	}
+
+	@include breakpoint(medium){
+		> .implementation {
+			@include grid-item(6);
+		}
+	}
+
+	@include breakpoint(large){
+		> .implementation {
+			@include grid-item(3);
+		}
+	}
+}
+
+
+
+.site-footer {
+	@include content-holder($centered:true);
+
+	padding-top: 1.5rem;
+	padding-bottom: 2rem;
+	border-top: 1px solid var(--line);
+
+	color: var(--muted);
+	font-size: 0.875rem;
+
+	> p {
+		margin: 0;
+	}
+}
+
+
+
+//###[ EXAMPLES PAGE ]##################################################################################################
+
+// the page never scrolls itself: the frame scrolls the examples, the source panel its source
+.examples-page {
+	display: flex;
+	flex-direction: column;
+
+	height: 100vh;
+	height: 100dvh;
+
+	overflow: hidden;
+
+	> .site-header {
+		flex: none;
+	}
+}
+
+
+
+// the page's explanation, open until the reader closes it (remembered by examples-page.js)
+.examples-intro {
+	flex: none;
+
+	padding: 0.5rem 1rem;
+	border-bottom: 1px solid var(--line);
+
+	font-size: 0.875rem;
+
+	background-color: var(--raised);
+
+	> summary {
+		cursor: pointer;
+
+		font-weight: 600;
+	}
+
+	> .text {
+		max-width: 64rem;
+	}
+
+	> .text > p {
+		margin: 0.4rem 0 0.2rem 0;
+
+		color: var(--muted);
+	}
+}
+
+
+
+.examples-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.25rem;
+
+	flex: none;
+
+	padding: 0.5rem 1rem;
+	border-bottom: 1px solid var(--line);
+
+	background-color: var(--panel);
+
+	> .section-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+
+		font-size: 0.875rem;
+		white-space: nowrap;
+	}
+
+	> .section-nav > a {
+		color: var(--muted);
+		text-decoration: none;
+	}
+
+	> .section-nav > a:hover,
+	> .section-nav > a[aria-current='true'] {
+		color: var(--text);
+	}
+
+	> .section-nav > a[aria-current='true'] {
+		text-decoration: underline 2px var(--accent);
+		text-underline-offset: 0.35em;
+	}
+
+	> .controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+
+		margin-left: auto;
+	}
+
+	> .controls > .implementation-switcher,
+	> .controls > .mode-switcher,
+	> .controls > .width-switcher,
+	> .controls > .view-toggles {
+		@extend %segmented-control;
+	}
+
+	> .controls > .width-readout {
+		min-width: 13rem;
+		margin: 0;
+
+		color: var(--muted);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	> .controls > .width-readout > .name {
+		color: var(--accent-text);
+		font-weight: 600;
+	}
+
+	// too narrow for the controls to wrap sensibly: they keep one row, which scrolls sideways on its own
+	@include breakpoint(xsmall only){
+		> .controls {
+			flex-wrap: nowrap;
+
+			max-width: 100%;
+			margin-left: 0;
+
+			overflow-x: auto;
+		}
+
+		> .controls > * {
+			flex: none;
+		}
+	}
+}
+
+
+
+.workspace {
+	display: flex;
+	flex-direction: column;
+
+	flex: 1 1 auto;
+	min-height: 0;
+
+	> .stage {
+		position: relative;
+
+		flex: 1 1 auto;
+		min-width: 0;
+		min-height: 0;
+
+		overflow: hidden;
+
+		background-color: var(--stage);
+	}
+
+	> .source-panel {
+		flex: 0 0 45%;
+
+		padding: 0.75rem 1rem;
+		border-top: 1px solid var(--line);
+
+		overflow: auto;
+
+		background-color: var(--panel);
+	}
+
+	> .source-panel > .source {
+		margin: 0;
+	}
+
+	> .source-panel > .source > figcaption {
+		margin-bottom: 0.5rem;
+
+		font-size: 0.75rem;
+	}
+
+	> .source-panel > .source > pre {
+		margin: 0;
+
+		line-height: 1.5;
+		tab-size: 4;
+	}
+
+	@include breakpoint(large){
+		flex-direction: row;
+
+		> .source-panel {
+			flex-basis: 40%;
+			max-width: 48rem;
+
+			border-top: 0;
+			border-left: 1px solid var(--line);
+		}
+	}
+}
+
+
+
+// Position, width and scale are set by examples-page.js, which centres the frame on the stage; without it, the frame
+// fills the stage. The handles sit outside the viewport, one on each side, and both change the width symmetrically.
+.viewport {
+	position: absolute;
+	top: 0;
+	left: 0;
+
+	width: 100%;
+	height: 100%;
+
+	> .frame {
+		display: block;
+
+		width: 100%;
+		height: 100%;
+		border: 0;
+
+		transform-origin: top left;
+
+		background-color: var(--page);
+		box-shadow: 0 0 0 1px var(--line-strong);
+	}
+
+	> .handle {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+
+		width: $HANDLE_WIDTH;
+
+		cursor: ew-resize;
+		touch-action: none;
+
+		background-color: transparent;
+	}
+
+	> .handle[data-edge='start'] {
+		right: 100%;
+	}
+
+	> .handle[data-edge='end'] {
+		left: 100%;
+	}
+
+	> .handle::after {
+		content: '';
+
+		position: absolute;
+		top: 50%;
+		left: 50%;
+
+		width: 4px;
+		height: 44px;
+		border-radius: 2px;
+
+		transform: translate(-50%, -50%);
+
+		background-color: var(--line-strong);
+	}
+
+	> .handle:hover::after,
+	> .handle:focus-visible::after,
+	&[data-dragging] > .handle::after {
+		background-color: var(--accent);
+	}
+}
+
+
+
+// covers the stage while a handle is dragged, so the pointer never ends up inside the frame's own document
+.drag-shield {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 10;
+
+	cursor: ew-resize;
+}
+
+
+
+//###[ REFERENCE PAGE ]#################################################################################################
+
+// app-like as well: the jsdoc frame scrolls, the page does not
+.reference-page {
+	display: flex;
+	flex-direction: column;
+
+	height: 100vh;
+	height: 100dvh;
+
+	overflow: hidden;
+
+	> .site-header {
+		flex: none;
+	}
+
+	> .reference-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.25rem;
+
+		flex: none;
+
+		padding: 0.5rem 1rem;
+		border-bottom: 1px solid var(--line);
+
+		font-size: 0.875rem;
+
+		background-color: var(--panel);
+	}
+
+	> .reference-toolbar > .implementation-switcher {
+		@extend %segmented-control;
+	}
+
+	> .reference-toolbar > .hint {
+		margin: 0;
+
+		color: var(--muted);
+	}
+
+	> .reference-toolbar > .standalone-link {
+		margin-left: auto;
+
+		color: var(--muted);
+	}
+
+	> .reference-frame {
+		display: block;
+
+		flex: 1 1 auto;
+		width: 100%;
+		min-height: 0;
+		border: 0;
+
+		background-color: var(--page);
+	}
+}
+
+
+
+//###[ EXAMPLES FRAME ]#################################################################################################
+
+.examples-frame {
+	@include spacing-based-property(padding-bottom, 'xl');
+}
+
+
+
+.example {
+	@include spacing-based-property(padding-top, 'l');
+
+	> .head {
+		@include content-holder($centered:true);
+		@include spacing-based-property(margin-bottom, 'sm');
+	}
+
+	> .head > h2 {
+		margin: 0 0 0.5rem 0;
+
+		font-size: 1.5rem;
+		line-height: 1.25;
+	}
+
+	> .head > h2::before {
+		content: '';
+
+		display: inline-block;
+
+		width: 0.5em;
+		height: 0.5em;
+		margin-right: 0.5em;
+		border-radius: 1px;
+
+		background-color: var(--accent);
+	}
+
+	> .head > p {
+		max-width: 46rem;
+		margin: 0;
+
+		color: var(--muted);
+	}
+
+	// a gap, not margins between siblings: hidden renderings must not leave space, or switching implementations
+	// would move the rendering on screen
+	> .renderings {
+		display: flex;
+		flex-direction: column;
+
+		@include spacing-based-property(row-gap, 'l');
+	}
+
+	> .renderings > .rendering {
+		position: relative;
+
+		// tiles leave their cells on purpose (widths, transforms), without widening the page
+		overflow-x: clip;
+	}
+
+	> .renderings > .rendering > .label {
+		@include content-holder($centered:true);
+
+		margin-bottom: 0.35rem;
+
+		color: var(--muted);
+		font-size: 0.75rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	> .sources {
+		@include content-holder($centered:true);
+		@include spacing-based-property(margin-top, 'sm');
+	}
+
+	> .sources > summary {
+		cursor: pointer;
+
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+
+	> .sources > .source {
+		margin: 0.75rem 0 0 0;
+	}
+
+	> .sources > .source > figcaption {
+		margin-bottom: 0.35rem;
+
+		font-size: 0.75rem;
+	}
+
+	> .sources > .source > pre {
+		margin: 0;
+		padding: 1rem;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+
+		overflow-x: auto;
+
+		line-height: 1.5;
+		tab-size: 4;
+
+		background-color: var(--code);
+	}
+}
+
+
+
+// inside the examples page, the sources show in its panel instead
+:root[data-embedded] .example > .sources {
+	display: none;
+}
+
+
+
+// cosmetics of every example, whatever implementation renders it; layout belongs to the examples
+.rendering {
+	// a stacking context, so the column guides can sit between the surface's background and its tiles
+	.surface {
+		position: relative;
+		z-index: 0;
+
+		border-radius: 8px;
+
+		background-color: var(--surface);
+	}
+
+	// a surface inside a surface stands out from it
+	.surface .surface {
+		background-color: var(--raised);
+		box-shadow: inset 0 0 0 1px var(--line-strong);
+	}
+
+	.band {
+		background-color: var(--band);
+	}
+
+	// A full-width article carries the surface instead of its grid, so whatever breaks out of the grid lands in the
+	// article's own margin rather than in empty page; the grid keeps the column guides.
+	.article {
+		border-radius: 0 0 8px 8px;
+
+		background-color: var(--surface);
+	}
+
+	.article > .surface {
+		background-color: transparent;
+	}
+
+	.tile {
+		--tile: var(--tile-1);
+
+		display: flex;
+		justify-content: center;
+		align-items: center;
+
+		border-radius: 4px;
+		box-shadow: inset 0 0 0 2px var(--tile-edge);
+
+		color: var(--tile-text);
+		font-weight: 600;
+
+		background-color: var(--tile);
+	}
+
+	@for $i from 1 through $TILE_PALETTE_SIZE {
+		.tile:nth-child(#{$TILE_PALETTE_SIZE}n + #{$i}) {
+			--tile: var(--tile-#{$i});
+		}
+	}
+
+	// a band's tile would take the first colour, like the first tile below it
+	.band > .tile {
+		--tile: var(--tile-6);
+	}
+
+	// added by examples-page.js, one span per column, measured from the grid's computed tracks
+	.column-guides {
+		display: none;
+
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: -1;
+
+		pointer-events: none;
+	}
+
+	.column-guides > span {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+
+		background-color: var(--guide);
+	}
+}
+
+
+
+:root[data-guides] .rendering .column-guides {
+	display: block;
+}

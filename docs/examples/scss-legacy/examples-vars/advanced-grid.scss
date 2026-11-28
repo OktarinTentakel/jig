@@ -1,0 +1,158 @@
+//
+// ~ADVANCED GRID, CSS VARS~
+//
+// The advanced grid with `'vars' : true`: spacing and gutters come from jig's CSS vars, so the padding needs no
+// breakpoint blocks, and a height derived from the gutter follows it as a calc() around the var.
+//
+
+
+
+.advanced-grid {
+	@include content-holder($centered:true);
+	@include spacing-based-property(padding-top, 'xxl');
+
+
+
+	> .grid {
+		@include grid-container();
+
+		padding: gutter-var();
+
+
+
+		> .tile {
+			&:nth-of-type(odd){
+				@include grid-item(4);
+				@include grid-item-align(null, end);
+
+				height: gutter-var('vertical', 2.5);
+			}
+
+			&:nth-of-type(even){
+				@include grid-item(4);
+
+				height: 75px;
+			}
+
+			&:first-of-type {
+				@include grid-item($span:4, $row-span:2);
+				@include grid-item-align($vertical:full);
+
+				height: auto;
+			}
+		}
+
+
+
+		@include breakpoint(xsmall only){
+			> .tile:nth-of-type(3){
+				background-color: var(--highlight);
+			}
+		}
+
+
+
+		@include breakpoint(medium){
+			> .tile {
+				&:nth-of-type(1){
+					@include grid-item(4);
+					order: 5;
+
+					width: 50%;
+					height: gutter-var($factor:3);
+				}
+
+				&:nth-of-type(2){
+					@include grid-item($start:8, $end:12);
+					order: 4;
+
+					height: 80px;
+				}
+
+				&:nth-of-type(3){
+					@include grid-item($start:6, $span:2);
+					@include grid-item-align(full, center);
+					order: 3;
+
+					height: 60px;
+				}
+
+				&:nth-of-type(4){
+					@include grid-item(8, $row-start:1, $row-end:3);
+					@include grid-item-align('right', $vertical:'full');
+					order: 2;
+
+					width: 50%;
+					height: auto;
+				}
+
+				&:nth-of-type(5){
+					@include grid-item(4);
+					@include grid-item-align(left, top);
+					order: 1;
+					z-index: 1;
+
+					width: 200%;
+					height: 55px;
+
+					background-color: var(--highlight);
+
+					transform: rotate(10deg);
+				}
+			}
+		}
+
+
+
+		@include breakpoint(large){
+			> .tile {
+				&:nth-of-type(1){
+					@include grid-item($start:0, $span:4, $row-start:0, $row-span:1);
+					@include grid-item-align($vertical:full);
+					order: 1;
+
+					width: auto;
+					height: 10vh;
+				}
+
+				&:nth-of-type(2){
+					@include grid-item($start:4, $end:8, $row-start:0, $row-span:2);
+					@include grid-item-align($vertical:full);
+					order: 2;
+
+					height: auto;
+				}
+
+				&:nth-of-type(3){
+					@include grid-item($start:8, $span:4, $row-start:0, $row-span:3);
+					@include grid-item-align($vertical:full);
+					order: 3;
+
+					height: auto;
+				}
+
+				&:nth-of-type(4){
+					@include grid-item($start:0, $span:4, $row-start:1, $row-end:2);
+					@include grid-item-align(right, center);
+					order: 4;
+
+					width: 100px;
+					height: 10vh;
+				}
+
+				&:nth-of-type(5){
+					@include grid-item(6);
+					@include grid-item-align(stretch);
+					order: 5;
+
+					width: auto;
+					height: 20vh;
+
+					background-color: var(--tile);
+
+					transform: none;
+				}
+			}
+		}
+	}
+}

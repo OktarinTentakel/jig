@@ -1,0 +1,169 @@
+//
+// ~TOKENS~
+//
+// The colours of the whole site, light and dark, as CSS vars on :root: the site pages, the examples frame and the
+// jsdoc references all load a stylesheet that renders them, so every frame matches the page around it. The theme
+// follows the system unless `data-theme` on <html> says otherwise (set by js/site.js, and before the first paint by
+// the early-theme partial).
+//
+// The accent is jig's red; as text it is darkened on light and lightened on dark, so links stay readable, and filled
+// behind white text it is a shade darker (`--accent-strong`), for the same reason.
+//
+
+
+
+//###[ PALETTES ]#######################################################################################################
+
+@mixin define-light-tokens(){
+	--page: #faf8f5;
+	--panel: #ffffff;
+	--raised: #f2efea;
+	--stage: #e9e6e0;
+	--text: #171717;
+	--muted: #5f5d59;
+	--line: #e1ddd6;
+	--line-strong: #c9c4bb;
+
+	--accent: #f44336;
+	--accent-text: #c62828;
+	--accent-strong: #d32f2f;
+	--accent-soft: rgb(244 67 54 / 0.1);
+	--on-accent: #ffffff;
+	--pressed: #171717;
+	--on-pressed: #ffffff;
+
+	--code: #f2efea;
+	--code-comment: #8a857c;
+	--code-keyword: #b3261e;
+	--code-string: #2e7d5b;
+	--code-value: #6a4fb0;
+	--code-variable: #8a3f8c;
+	--code-property: #1f5f99;
+	--code-selector: #8a5a00;
+	--code-function: #00756a;
+
+	--scrollbar: rgb(23 23 23 / 0.22);
+
+	// the logo is black on white: multiplied, its white disappears into any light background
+	--logo-filter: none;
+	--logo-blend: multiply;
+
+	// slightly see-through, so overlapping tiles and the column guides behind them stay visible; no reds, those
+	// belong to the highlight
+	--tile-1: rgb(55 98 150 / 0.88);
+	--tile-2: rgb(32 124 112 / 0.88);
+	--tile-3: rgb(104 82 166 / 0.88);
+	--tile-4: rgb(104 116 34 / 0.88);
+	--tile-5: rgb(168 110 18 / 0.88);
+	--tile-6: rgb(72 82 98 / 0.88);
+	--tile-7: rgb(140 68 124 / 0.88);
+	--tile-8: rgb(26 114 156 / 0.88);
+	--tile-text: #ffffff;
+	--tile-edge: rgb(0 0 0 / 0.25);
+	--highlight: #f44336;
+	--guide: rgb(23 23 23 / 0.06);
+
+	--surface: #efebe4;
+	--surface-xsmall: #efebe4;
+	--surface-medium: #e8ece6;
+	--surface-large: #ebe8f0;
+	--surface-xlarge: #f1e8e3;
+	--band: #e3ded5;
+}
+
+
+
+@mixin define-dark-tokens(){
+	--page: #121211;
+	--panel: #1a1a19;
+	--raised: #222220;
+	--stage: #0a0a0a;
+	--text: #ecebe8;
+	--muted: #a29f99;
+	--line: #2c2b29;
+	--line-strong: #44423e;
+
+	--accent: #f44336;
+	--accent-text: #ff7a6e;
+	--accent-strong: #d32f2f;
+	--accent-soft: rgb(244 67 54 / 0.16);
+	--on-accent: #ffffff;
+	--pressed: #ecebe8;
+	--on-pressed: #121211;
+
+	--code: #1c1c1a;
+	--code-comment: #84817a;
+	--code-keyword: #ff8a7e;
+	--code-string: #7fcfa6;
+	--code-value: #b9a6f0;
+	--code-variable: #e0a3e2;
+	--code-property: #8cc4f5;
+	--code-selector: #f0c274;
+	--code-function: #6fd6c8;
+
+	--scrollbar: rgb(236 235 232 / 0.22);
+
+	// inverted, the logo turns white on black, and screen lets the black disappear into any dark background
+	--logo-filter: invert(1);
+	--logo-blend: screen;
+
+	--tile-1: rgb(70 116 172 / 0.88);
+	--tile-2: rgb(40 140 126 / 0.88);
+	--tile-3: rgb(122 100 186 / 0.88);
+	--tile-4: rgb(118 132 42 / 0.88);
+	--tile-5: rgb(184 126 30 / 0.88);
+	--tile-6: rgb(92 104 124 / 0.88);
+	--tile-7: rgb(160 86 144 / 0.88);
+	--tile-8: rgb(36 130 174 / 0.88);
+	--tile-text: #ffffff;
+	--tile-edge: rgb(255 255 255 / 0.22);
+	--highlight: #f44336;
+	--guide: rgb(236 235 232 / 0.06);
+
+	--surface: #1f1d1a;
+	--surface-xsmall: #1f1d1a;
+	--surface-medium: #1a211c;
+	--surface-large: #1f1c25;
+	--surface-xlarge: #261d1a;
+	--band: #2a2723;
+}
+
+
+
+//###[ THEME ]##########################################################################################################
+
+// renders the tokens for the system's choice and for an explicit one, plus the minimal scrollbars that go with them
+@mixin render-theme(){
+	:root {
+		@include define-light-tokens();
+
+		color-scheme: light;
+
+		// inherited, so every scroll container gets it; thin scrollbars are set where things scroll
+		scrollbar-color: var(--scrollbar) transparent;
+	}
+
+
+
+	@media (prefers-color-scheme: dark){
+		:root:not([data-theme='light']) {
+			@include define-dark-tokens();
+
+			color-scheme: dark;
+		}
+	}
+
+
+
+	:root[data-theme='dark'] {
+		@include define-dark-tokens();
+
+		color-scheme: dark;
+	}
+
+
+
+	* {
+		scrollbar-width: thin;
+	}
+}
