@@ -76,6 +76,9 @@ Everything runs in Docker through `make`; `make` alone lists all targets.
 Commit on the host, never inside the container: git-crypt lives on the host, and its filter is required, so commits in
 the container fail.
 
+Run `make compile` before every commit, and commit what it writes: the site, the CSS and the references are committed
+generated output, so a commit has to hold them as its sources produce them, with the tests green.
+
 
 
 Rules for Changes
