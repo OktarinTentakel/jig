@@ -362,6 +362,9 @@ $jig---auto-breakpoint-before-set: null;
 /// Named breakpoints up to the configured print breakpoint, and every "down" range, also apply to print, so printouts
 /// get a sensible layout instead of the smallest one.
 ///
+/// Quote breakpoint names starting with a digit (`'2xl'`), here and wherever else you pass them: unquoted, Sass reads
+/// `2xl` as the number 2 with the unit `xl`, which counts as a plain width.
+///
 /// @memberof Breakpoints:breakpoint
 /// @function
 /// @preprocessormixin

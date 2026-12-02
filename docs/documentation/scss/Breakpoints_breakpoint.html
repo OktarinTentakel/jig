@@ -140,6 +140,8 @@ definition, that block renders the breakpoint set, so the name is written once. 
 of rendering nothing. A set no block used up ends with the block it was made in.</p>
 <p>Named breakpoints up to the configured print breakpoint, and every &quot;down&quot; range, also apply to print, so printouts
 get a sensible layout instead of the smallest one.</p>
+<p>Quote breakpoint names starting with a digit (<code>'2xl'</code>), here and wherever else you pass them: unquoted, Sass reads
+<code>2xl</code> as the number 2 with the unit <code>xl</code>, which counts as a plain width.</p>
 </div>
 
 

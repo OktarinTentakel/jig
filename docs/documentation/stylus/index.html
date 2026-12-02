@@ -133,18 +133,18 @@ plugin (see Stylus and Auto Breakpoints).</li>
 </ul>
 <h2>How Do I Install This?</h2>
 <p>Install from the GitHub repository, pinned to a release tag:</p>
-<pre class="prettyprint source lang-bash"><code>npm install oktarintentakel/jig#v2.0.0-beta3
+<pre class="prettyprint source lang-bash"><code>npm install oktarintentakel/jig#v2.0.0-beta4
 </code></pre>
 <p>npm installs it under its package name, <code>node_modules/@oktarintentakel/jig/</code>. Yarn and pnpm take the same specifier.</p>
 <h3>Using an Alias Location</h3>
 <p>In many cases (especially when installing directly from the GitHub repository) it makes sense to define an
 installation alias, to choose the folder inside <code>node_modules</code> yourself:</p>
-<pre class="prettyprint source lang-bash"><code>npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta3
+<pre class="prettyprint source lang-bash"><code>npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta4
 </code></pre>
 <p>or in <code>package.json</code></p>
 <pre class="prettyprint source lang-json"><code>{
 	&quot;dependencies&quot; : {
-		&quot;my-alias-location&quot; : &quot;oktarintentakel/jig#v2.0.0-beta3&quot;
+		&quot;my-alias-location&quot; : &quot;oktarintentakel/jig#v2.0.0-beta4&quot;
 	}
 }
 </code></pre>
@@ -169,7 +169,7 @@ this).</p>
 <p>So, I propose to generally use an alias location for client packages, such as this:</p>
 <pre class="prettyprint source lang-json"><code>{
 	&quot;dependencies&quot; : {
-		&quot;@client/jig&quot; : &quot;oktarintentakel/jig#v2.0.0-beta3&quot;
+		&quot;@client/jig&quot; : &quot;oktarintentakel/jig#v2.0.0-beta4&quot;
 	}
 }
 </code></pre>
@@ -182,7 +182,7 @@ where <code>@oktarintentakel</code> lives and how to authenticate, in an <code>.
 <pre class="prettyprint source lang-ini"><code>@oktarintentakel:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=TOKEN
 </code></pre>
-<p>Then <code>npm install @oktarintentakel/jig@2.0.0-beta3</code> works as usual.</p>
+<p>Then <code>npm install @oktarintentakel/jig@2.0.0-beta4</code> works as usual.</p>
 <h2>How Do I Include and Use This?</h2>
 <p>Add the folder of your preprocessor to its load paths, so jig can be imported by its name:</p>
 <ul>
@@ -355,6 +355,10 @@ not an addition to the default ones. The defaults (as an SCSS map, translate to 
 );
 </code></pre>
 <p>By the way: you may also use the constant name <code>$jig---config</code> or, for Stylus, leave out the leading <code>$</code> in both cases.</p>
+<p><strong>Hint:</strong> Breakpoint names may stay unquoted wherever you pass them (<code>breakpoint(medium)</code>), except names starting with
+a digit, such as <code>2xl</code>: SCSS and Stylus read an unquoted <code>2xl</code> as the number 2 with the unit <code>xl</code>, which jig takes for
+a plain width, so you would get a tiny <code>min-width</code> query instead of your breakpoint. Quote those everywhere:
+<code>breakpoint('2xl')</code>, <code>set-auto-breakpoint('2xl')</code>, <code>gutter-value($breakpoint:'2xl')</code>.</p>
 <p>To see a complete setup, have a look at the <code>docs/examples</code> folder: every implementation has its own folder there,
 with a <code>defines</code> file holding the examples' config, a <code>main</code> and a <code>main-vars</code> file putting everything together, and
 one file per example.</p>
@@ -410,6 +414,23 @@ stylus(source).use(jigStylusPlugin()).render();
 </code></pre>
 <p>Pass your Stylus module as <code>jigStylusPlugin({stylus})</code>, if the plugin might resolve a different copy than your build
 uses.</p>
+<p>With Vite, hand Stylus' <code>Evaluator</code> over as well: Vite renders Stylus in a worker thread, which loads a Stylus of
+its own the plugin never patched, and a plugin function cannot be passed to a worker anyway; options carrying an
+<code>Evaluator</code> make Vite render in its own process instead. Vite picks the options by the language's name as written,
+so set both: <code>styl</code> for <code>.styl</code> files, <code>stylus</code> for <code>&lt;style lang=&quot;stylus&quot;&gt;</code> blocks (e.g. in Svelte):</p>
+<pre class="prettyprint source lang-js"><code>// vite.config.js
+import stylus from 'stylus';
+import {jigStylusPlugin} from '@oktarintentakel/jig/stylus-plugin';
+
+export default {
+	css : {
+		preprocessorOptions : {
+			styl : {use : [jigStylusPlugin({stylus})], Evaluator : stylus.Evaluator},
+			stylus : {use : [jigStylusPlugin({stylus})], Evaluator : stylus.Evaluator},
+		},
+	},
+};
+</code></pre>
 </li>
 </ul>
 <p>The rule behind &quot;auto&quot;, the same in SCSS, in legacy SCSS and in Stylus with the plugin: a block with a single named

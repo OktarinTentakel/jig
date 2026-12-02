@@ -392,6 +392,13 @@ jig---lookup-string($variable)
 
 
 
+// returns its arguments as breakpoint definitions, the list a rest parameter makes of them: only arguments form
+// definitions Stylus can index, so a definition built from a name (e.g. the one a set chose) goes through here
+jig---breakpoint-definitions($breakpoint-definitions...)
+	return $breakpoint-definitions
+
+
+
 ///
 /// @namespace Breakpoints:breakpoint
 ///
@@ -401,6 +408,9 @@ jig---lookup-string($variable)
 ///
 /// Named breakpoints up to the configured print breakpoint, and every "down" range, also apply to print, so printouts
 /// get a sensible layout instead of the smallest one.
+///
+/// Quote breakpoint names starting with a digit (`'2xl'`), here and wherever else you pass them: unquoted, Stylus
+/// reads `2xl` as the number 2 with the unit `xl`, which counts as a plain width.
 ///
 /// "auto" values inside the block: Stylus evaluates the block before this mixin runs, so they resolve against the
 /// auto breakpoint set before the block. The mixin checks what they resolved to and fails if it is not its own
@@ -465,11 +475,13 @@ breakpoint($breakpoint-definitions...)
 		// assigned, since a bare call would run as a mixin, where return does not end anything
 		$taken = jig---take-resolved-auto-breakpoints()
 
-		// calls itself with the name the set chose: the block was evaluated already and may have changed the auto
-		// breakpoint since; only arguments form definitions Stylus can index, and a block mixin cannot return early,
-		// so everything else lives in the else branch
-		+breakpoint(convert($auto-breakpoint-set-for-this-block))
-			{block}
+		// renders the name the set chose, not the auto breakpoint now: the block was evaluated already and may have
+		// changed it since; never by calling +breakpoint() again: Stylus' dependency resolver (renderer.deps(), which
+		// build tools such as Vite call for every file to know what to watch) follows every call into the body of the
+		// mixin called, without evaluating conditions and without remembering where it has been, so a mixin calling
+		// itself, even behind a condition, sends it into an endless loop; the loop below sees this assignment only
+		// because this branch has no @media: Stylus gives a branch with @media a scope of its own
+		$breakpoint-definitions = jig---breakpoint-definitions($auto-breakpoint-set-for-this-block)
 	else
 		$resolved-auto-breakpoints = jig---take-resolved-auto-breakpoints()
 		$own-breakpoint = to-str($breakpoint-definitions[0][0], $only-ident:true)
@@ -504,6 +516,12 @@ breakpoint($breakpoint-definitions...)
 					$message = $message + 'explicitly, or set it with set-auto-breakpoint() right before'
 					error($message)
 
+	// rendered here, not in a mixin of its own: called without +, there is no block, and forwarding the missing one
+	// as {block} into another mixin sends Stylus into an endless loop. Without a block, nothing is rendered, as in
+	// SCSS without content: block only reads safely assigned (as a property value it crashes Stylus), and holds an
+	// ident then; a bare {block} would render the block of a mixin of your own whose body made the call
+	$content = block
+	if typeof($content) == 'block'
 		for $breakpoint-definition in $breakpoint-definitions
 			$query = build-breakpoint-query($breakpoint-definition)
 			$breakpoint = $breakpoint-definition[0] ? to-str($breakpoint-definition[0], $only-ident:true) : 0
@@ -793,8 +811,14 @@ overwrite-breakpoint-for-property($property, $value, $factor=null)
 ///   margin-top 20px
 ///
 overwrite-breakpoint()
-	+breakpoint('overwrite')
-		{block}
+	// called without +, there is no block, and a missing {block} forwarded into +breakpoint() resolves to breakpoint's
+	// own block, an endless loop; so it renders nothing then, as breakpoint() does (see there for reading block).
+	// Still loops when called without + inside the block of another jig block mixin, where block finds that mixin's
+	// block
+	$content = block
+	if typeof($content) == 'block'
+		+breakpoint('overwrite')
+			{block}
 </code></pre>
         </article>
     </section>

@@ -6,9 +6,22 @@
 
 //###[ IMPORTS ]########################################################################################################
 
+import {createRequire} from 'node:module';
+
 import test from 'ava';
 
 import {assertParity, assertParityError, compileStylus, normalizeCss} from './helpers.js';
+
+
+
+//###[ CONSTANTS ]######################################################################################################
+
+const
+	{jigStylusPlugin} = createRequire(import.meta.url)('../source/stylus/plugin.cjs'),
+
+	// Stylus without and with the plugin, for behaviour both must share
+	STYLUS_PLUGIN_SETS = [[], [jigStylusPlugin()]]
+;
 
 
 
@@ -307,6 +320,24 @@ test('fails on a breakpoint block without a breakpoint, unless set-auto-breakpoi
 
 
 
+// Stylus parses an unquoted 2xl as the number 2 with the unit xl, so the set name must stay a string on its way
+test('renders the set auto breakpoint in a block without a breakpoint, also for names starting with digits', t => {
+	const config = {'breakpoints' : {'small' : 0, 'medium' : '600px', '2xl' : '1000px'}, 'print-breakpoint' : 'medium'};
+
+	for( const stylusPlugins of STYLUS_PLUGIN_SETS ){
+		const css = assertParity(t, {
+			config,
+			stylusPlugins,
+			scss : `.probe { @include set-auto-breakpoint('2xl'); @include breakpoint(){ x: y; } }`,
+			stylus : `.probe\n\tset-auto-breakpoint('2xl')\n\t+breakpoint()\n\t\tx y`,
+		});
+
+		t.is(css, '@media screen and (min-width: 62.5em){.probe{x:y}}');
+	}
+});
+
+
+
 // "auto" after a nested block, or after a jig mixin rendering queries of its own, still belongs to the outer block;
 // without the plugin, Stylus needs set-auto-breakpoint for the outer block (the plugin's version is in its own tests)
 test('restores the outer auto breakpoint after nested blocks and jig mixins', t => {
@@ -534,4 +565,67 @@ test('renders overwrites in an always matching query, print included', t => {
 		'@media print,screen and (min-width: 0){.probe{padding:1px}}',
 		'@media print,screen and (min-width: 0){.probe{x:y}}',
 	].join(''));
+});
+
+
+
+//###[ BLOCKLESS CALLS ]################################################################################################
+
+// in Stylus, a block mixin called without + has no block: jig's render nothing then, as SCSS does without content,
+// instead of forwarding the missing block into another block mixin (an endless loop), or rendering the block of a
+// mixin whose body made the call
+test('renders nothing for block mixins called without a block', t => {
+	for( const stylusPlugins of STYLUS_PLUGIN_SETS ){
+		const cssInMixin = assertParity(t, {
+			stylusPlugins,
+			scss : `
+				@mixin own-mixin(){
+					@include breakpoint(medium);
+					@include set-auto-breakpoint(medium);
+					@include breakpoint();
+					@include overwrite-breakpoint();
+					@content;
+				}
+				.probe { @include own-mixin(){ x: y; } }
+			`,
+			stylus : [
+				'own-mixin()',
+				'\tbreakpoint(medium)',
+				'\tset-auto-breakpoint(medium)',
+				'\tbreakpoint()',
+				'\toverwrite-breakpoint()',
+				'\t{block}',
+				'.probe',
+				'\t+own-mixin()',
+				'\t\tx y',
+			].join('\n'),
+		});
+
+		t.is(cssInMixin, '.probe{x:y}');
+
+		const css = assertParity(t, {
+			stylusPlugins,
+			scss : `
+				.probe {
+					@include breakpoint(medium);
+					@include breakpoint(small down, large up);
+					@include set-auto-breakpoint(medium);
+					@include breakpoint();
+					@include overwrite-breakpoint();
+					x: y;
+				}
+			`,
+			stylus : [
+				'.probe',
+				'\tbreakpoint(medium)',
+				'\tbreakpoint(small down, large up)',
+				'\tset-auto-breakpoint(medium)',
+				'\tbreakpoint()',
+				'\toverwrite-breakpoint()',
+				'\tx y',
+			].join('\n'),
+		});
+
+		t.is(css, '.probe{x:y}');
+	}
 });

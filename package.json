@@ -2,7 +2,7 @@
 	"name" : "@oktarintentakel/jig",
 	"description" : "A \"foundationish\" grid solution for SCSS and Stylus with native CSS grid and sane defaults and helpers for responsive websites.",
 	"author" : "Sebastian Schlapkohl",
-	"version" : "2.0.0-beta3",
+	"version" : "2.0.0-beta4",
 	"license" : "MIT",
 	"keywords" : [
 		"standard grid",

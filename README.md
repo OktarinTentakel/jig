@@ -101,7 +101,7 @@ How Do I Install This?
 Install from the GitHub repository, pinned to a release tag:
 
 ```bash
-npm install oktarintentakel/jig#v2.0.0-beta3
+npm install oktarintentakel/jig#v2.0.0-beta4
 ```
 
 npm installs it under its package name, `node_modules/@oktarintentakel/jig/`. Yarn and pnpm take the same specifier.
@@ -113,7 +113,7 @@ In many cases (especially when installing directly from the GitHub repository) i
 installation alias, to choose the folder inside `node_modules` yourself:
 
 ```bash
-npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta3
+npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta4
 ```
 
 or in `package.json`
@@ -121,7 +121,7 @@ or in `package.json`
 ```json
 {
 	"dependencies" : {
-		"my-alias-location" : "oktarintentakel/jig#v2.0.0-beta3"
+		"my-alias-location" : "oktarintentakel/jig#v2.0.0-beta4"
 	}
 }
 ```
@@ -155,7 +155,7 @@ So, I propose to generally use an alias location for client packages, such as th
 ```json
 {
 	"dependencies" : {
-		"@client/jig" : "oktarintentakel/jig#v2.0.0-beta3"
+		"@client/jig" : "oktarintentakel/jig#v2.0.0-beta4"
 	}
 }
 ```
@@ -174,7 +174,7 @@ where `@oktarintentakel` lives and how to authenticate, in an `.npmrc` (in your 
 //npm.pkg.github.com/:_authToken=TOKEN
 ```
 
-Then `npm install @oktarintentakel/jig@2.0.0-beta3` works as usual.
+Then `npm install @oktarintentakel/jig@2.0.0-beta4` works as usual.
 
 
 
@@ -386,6 +386,11 @@ $JIG_CONFIG: (
 
 By the way: you may also use the constant name `$jig---config` or, for Stylus, leave out the leading `$` in both cases.
 
+**Hint:** Breakpoint names may stay unquoted wherever you pass them (`breakpoint(medium)`), except names starting with
+a digit, such as `2xl`: SCSS and Stylus read an unquoted `2xl` as the number 2 with the unit `xl`, which jig takes for
+a plain width, so you would get a tiny `min-width` query instead of your breakpoint. Quote those everywhere:
+`breakpoint('2xl')`, `set-auto-breakpoint('2xl')`, `gutter-value($breakpoint:'2xl')`.
+
 To see a complete setup, have a look at the `docs/examples` folder: every implementation has its own folder there,
 with a `defines` file holding the examples' config, a `main` and a `main-vars` file putting everything together, and
 one file per example.
@@ -460,6 +465,26 @@ jig gives you two ways to handle this:
 
   Pass your Stylus module as `jigStylusPlugin({stylus})`, if the plugin might resolve a different copy than your build
   uses.
+
+  With Vite, hand Stylus' `Evaluator` over as well: Vite renders Stylus in a worker thread, which loads a Stylus of
+  its own the plugin never patched, and a plugin function cannot be passed to a worker anyway; options carrying an
+  `Evaluator` make Vite render in its own process instead. Vite picks the options by the language's name as written,
+  so set both: `styl` for `.styl` files, `stylus` for `<style lang="stylus">` blocks (e.g. in Svelte):
+
+  ```js
+  // vite.config.js
+  import stylus from 'stylus';
+  import {jigStylusPlugin} from '@oktarintentakel/jig/stylus-plugin';
+
+  export default {
+  	css : {
+  		preprocessorOptions : {
+  			styl : {use : [jigStylusPlugin({stylus})], Evaluator : stylus.Evaluator},
+  			stylus : {use : [jigStylusPlugin({stylus})], Evaluator : stylus.Evaluator},
+  		},
+  	},
+  };
+  ```
 
 The rule behind "auto", the same in SCSS, in legacy SCSS and in Stylus with the plugin: a block with a single named
 breakpoint resolves "auto" to it, any other block keeps the surrounding one; `set-auto-breakpoint()` applies to the
