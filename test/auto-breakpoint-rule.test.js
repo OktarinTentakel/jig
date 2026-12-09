@@ -1,4 +1,4 @@
-/*
+/**
  * ~TESTS: AUTO BREAKPOINT RULE~
  *
  * One rule for "auto" in every implementation (Stylus with the plugin): a named block resolves "auto" to its own
@@ -8,7 +8,9 @@
  * everywhere, but must then fail with a jig error instead of rendering anything else.
  *
  * The cases are written once, as nested nodes, and turned into SCSS and Stylus, so both always describe the same.
- */
+ *
+ * @file
+ **/
 
 
 

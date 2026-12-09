@@ -1,13 +1,15 @@
-//
-// ~VARS~
-//
-// jig's responsive values as CSS vars: `define-vars()` sets them once per breakpoint, usually on :root, and the
-// `*-var()` helpers (gutter-var, content-padding-var, spacing-var) read them. A var follows the breakpoints on its own
-// and can be overridden per component or at runtime, no media query needed where it is used.
-//
-// The rule of thumb: a value that should follow the breakpoint is a `*-var()`, a real number for maths, conditions or
-// media queries is a `*-value()` with an explicit breakpoint.
-//
+///
+/// ~VARS~
+///
+/// jig's responsive values as CSS vars: `define-vars()` sets them once per breakpoint, usually on :root, and the
+/// `*-var()` helpers (gutter-var, content-padding-var, spacing-var) read them. A var follows the breakpoints on its own
+/// and can be overridden per component or at runtime, no media query needed where it is used.
+///
+/// The rule of thumb: a value that should follow the breakpoint is a `*-var()`, a real number for maths, conditions or
+/// media queries is a `*-value()` with an explicit breakpoint.
+///
+/// @file
+///
 
 
 

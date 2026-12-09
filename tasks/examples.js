@@ -1,11 +1,13 @@
-/*
+/**
  * ~EXAMPLES~
  *
  * The examples in docs/examples/, for the site build and the tests: the implementations every example is written in,
  * the modes it is written in (SCSS/Stylus vars, jig's CSS vars), the stylesheet every implementation in every mode
  * compiles to (a variant), the examples' data, markup and sources, and the frame width presets taken from their
  * config. What the examples page looks like and how it is rendered belongs to tasks/site.js.
- */
+ *
+ * @file
+ **/
 
 
 

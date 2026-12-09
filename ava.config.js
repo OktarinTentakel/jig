@@ -1,8 +1,10 @@
-/*
+/**
  * ~AVA CONFIG~
  *
  * Every `*.test.js` in test/ is a test file, everything else there (helpers) is support code.
- */
+ *
+ * @file
+ **/
 
 
 

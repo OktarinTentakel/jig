@@ -1,10 +1,12 @@
-/*
+/**
  * ~TEST HELPERS~
  *
  * Compile one snippet in every implementation and compare the results. Configs are plain JS objects, turned into an
  * SCSS map or a Stylus hash; values are written into the stylesheet as they are, so `'768px'` becomes `768px` and
  * `"'large'"` becomes a quoted string.
- */
+ *
+ * @file
+ **/
 
 
 

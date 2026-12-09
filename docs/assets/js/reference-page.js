@@ -1,4 +1,4 @@
-/*
+/**
  * ~REFERENCE PAGE~
  *
  * The jsdoc references in a frame (same origin, so this script reaches into it):
@@ -9,7 +9,9 @@
  * - the frame follows the site's theme
  *
  * Without this script, the switcher's links load the references into the frame on their own.
- */
+ *
+ * @file
+ **/
 
 
 

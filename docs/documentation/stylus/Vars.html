@@ -55,6 +55,13 @@
     <div class="container-overview">
     
         
+            <div class="description"><p>jig's responsive values as CSS vars: <code>define-vars()</code> sets them once per breakpoint, usually on :root, and the
+<code>*-var()</code> helpers (gutter-var, content-padding-var, spacing-var) read them. A var follows the breakpoints on its own
+and can be overridden per component or at runtime, no media query needed where it is used. Since a var needs no
+&quot;auto&quot; breakpoint, it also sidesteps Stylus' evaluation order inside +breakpoint() blocks.</p>
+<p>The rule of thumb: a value that should follow the breakpoint is a <code>*-var()</code>, a real number for maths, conditions or
+media queries is a <code>*-value()</code> with an explicit breakpoint.</p></div>
+        
 
         
 
@@ -88,7 +95,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="vars.styl.html">vars.styl</a>, <a href="vars.styl.html#line15">line 15</a>
+        <a href="vars.styl.html">vars.styl</a>, <a href="vars.styl.html#line17">line 17</a>
     </li></ul></dd>
     
 

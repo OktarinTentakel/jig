@@ -44,16 +44,18 @@
     
     <section>
         <article>
-            <pre class="prettyprint source linenums"><code>//
-// ~BREAKPOINTS~
-//
-// Named breakpoints, media queries built from them, and helpers to pick or render values per breakpoint. Queries are
-// mobile first and in em, the only unit that behaves under zoom and changed browser font sizes.
-//
-// Stylus evaluates a block before the block mixin around it, so inside `+breakpoint(medium)` an "auto" value has
-// already resolved before the mixin could set "medium". The mixin checks afterwards and fails loudly on a mismatch;
-// `set-auto-breakpoint`, an explicit breakpoint or the jig Stylus plugin (source/stylus/plugin.cjs) avoid it.
-//
+            <pre class="prettyprint source linenums"><code>///
+/// ~BREAKPOINTS~
+///
+/// Named breakpoints, media queries built from them, and helpers to pick or render values per breakpoint. Queries are
+/// mobile first and in em, the only unit that behaves under zoom and changed browser font sizes.
+///
+/// Stylus evaluates a block before the block mixin around it, so inside `+breakpoint(medium)` an "auto" value has
+/// already resolved before the mixin could set "medium". The mixin checks afterwards and fails loudly on a mismatch;
+/// `set-auto-breakpoint`, an explicit breakpoint or the jig Stylus plugin (source/stylus/plugin.cjs) avoid it.
+///
+/// @file
+///
 
 
 

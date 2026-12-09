@@ -55,6 +55,12 @@
     <div class="container-overview">
     
         
+            <div class="description"><p>jig's responsive values as CSS vars: <code>define-vars()</code> sets them once per breakpoint, usually on :root, and the
+<code>*-var()</code> helpers (gutter-var, content-padding-var, spacing-var) read them. A var follows the breakpoints on its own
+and can be overridden per component or at runtime, no media query needed where it is used.</p>
+<p>The rule of thumb: a value that should follow the breakpoint is a <code>*-var()</code>, a real number for maths, conditions or
+media queries is a <code>*-value()</code> with an explicit breakpoint.</p></div>
+        
 
         
 
@@ -88,7 +94,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="vars.scss.html">vars.scss</a>, <a href="vars.scss.html#line14">line 14</a>
+        <a href="vars.scss.html">vars.scss</a>, <a href="vars.scss.html#line16">line 16</a>
     </li></ul></dd>
     
 

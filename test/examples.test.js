@@ -1,4 +1,4 @@
-/*
+/**
  * ~TESTS: EXAMPLES~
  *
  * Compiles the examples page's stylesheets in every implementation and checks they style the examples alike. The
@@ -7,7 +7,9 @@
  * it sets (`padding` for `padding-top` and the other sides): the same declarations, under the same media queries, in
  * the same order. That catches the cascade trap of a property set on both sides of a nested block, which renders
  * differently in Stylus, without tripping over independent properties Stylus merely writes in another order.
- */
+ *
+ * @file
+ **/
 
 
 

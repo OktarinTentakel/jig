@@ -1,8 +1,10 @@
-/*
+/**
  * ~TESTS: PACKAGE~
  *
  * Checks the package the way a consumer sees it: a temporary project with jig linked into its node_modules.
- */
+ *
+ * @file
+ **/
 
 
 
