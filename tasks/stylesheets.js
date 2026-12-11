@@ -1,10 +1,12 @@
-/*
+/**
  * ~STYLESHEETS~
  *
  * Compiles stylesheets in either preprocessor, for the examples, the site and the getting-started snippets alike. A
  * stylesheet is described by an object: its `entry` file, its `language` ('scss' or 'stylus'), its `loadPaths`, and
  * optionally Stylus `plugins` and Sass `silenceDeprecations`.
- */
+ *
+ * @file
+ **/
 
 
 

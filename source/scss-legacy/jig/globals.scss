@@ -1,9 +1,11 @@
-//
-// ~GLOBALS~
-//
-// Reads the jig config and fills every gap with a default. Each top-level key replaces its default as a whole: a
-// custom 'breakpoints' map is the complete list of breakpoints, not an addition to the default ones.
-//
+///
+/// ~GLOBALS~
+///
+/// Reads the jig config and fills every gap with a default. Each top-level key replaces its default as a whole: a
+/// custom 'breakpoints' map is the complete list of breakpoints, not an addition to the default ones.
+///
+/// @file
+///
 
 
 

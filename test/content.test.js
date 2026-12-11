@@ -1,6 +1,8 @@
-/*
+/**
  * ~TESTS: CONTENT~
- */
+ *
+ * @file
+ **/
 
 
 

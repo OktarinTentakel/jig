@@ -1,9 +1,11 @@
-/*
+/**
  * ~FILES~
  *
  * Paths and file helpers the build modules in tasks/ share: the repository root, text files read the way pages insert
  * them, and paths as the repository names them.
- */
+ *
+ * @file
+ **/
 
 
 

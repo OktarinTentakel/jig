@@ -1,9 +1,11 @@
-/*
+/**
  * ~TESTS: RELEASE~
  *
  * The release check against the repository's own package.json and lock file, with constructed tag lists, so the
  * tests hold whatever the current version is.
- */
+ *
+ * @file
+ **/
 
 
 

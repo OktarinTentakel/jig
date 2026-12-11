@@ -1,4 +1,4 @@
-/*
+/**
  * ~EXAMPLES PAGE~
  *
  * Controls of the examples page around its frame (frame.html, same origin, so this script reaches into it):
@@ -11,7 +11,9 @@
  *
  * The theme belongs to site.js; the frame registers with it. Without this script the frame fills the stage and shows
  * every rendering and source itself.
- */
+ *
+ * @file
+ **/
 
 
 

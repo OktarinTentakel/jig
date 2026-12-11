@@ -1,4 +1,4 @@
-/*
+/**
  * ~PLUGIN TRIPLE SLASH~
  *
  * Reads doc blocks written as runs of `///` lines. SCSS and Stylus write `/** … *\/` comments into the CSS whenever
@@ -25,7 +25,9 @@
  * Every other line (the stylesheet code jsdoc cannot parse) becomes an empty line. jsdoc's own
  * `plugins/commentsOnly` would glue the comments together instead, so this plugin replaces it, and the line numbers
  * in the reference match the real file.
- */
+ *
+ * @file
+ **/
 
 
 

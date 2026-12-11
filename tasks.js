@@ -1,4 +1,4 @@
-/*
+/**
  * ~TASKS~
  *
  * Build, serve and document jig, run by tasuku. Pick a task with --task:
@@ -10,7 +10,9 @@
  *
  * What the site is made of lives in tasks/site.js, the examples in tasks/examples.js, the release check in
  * tasks/release.js, the log format in tasks/log.js; this file runs them.
- */
+ *
+ * @file
+ **/
 
 
 

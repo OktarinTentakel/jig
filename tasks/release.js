@@ -1,4 +1,4 @@
-/*
+/**
  * ~RELEASE~
  *
  * Versions and releases, for `make set-version` and `make release`, which run this in the container:
@@ -7,7 +7,9 @@
  * - checkReleaseVersion() checks that the version about to be released is consistent and new: package.json and
  *   package-lock.json name the same version, and it is newer than every existing release tag, which make passes in,
  *   since git runs on the host
- */
+ *
+ * @file
+ **/
 
 
 

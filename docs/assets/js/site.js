@@ -1,11 +1,13 @@
-/*
+/**
  * ~SITE~
  *
  * What every page of the site shares: the theme (auto, light, dark), remembered in localStorage as `jig.site.theme`
  * and switched by the header's theme switch. The page scripts register their same-origin frames with `Theme`, so the
  * examples and the references follow the page. Before the first paint, the early-theme partial applies a stored
  * theme already; this module takes over from there.
- */
+ *
+ * @file
+ **/
 
 
 

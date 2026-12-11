@@ -1,4 +1,4 @@
-/*
+/**
  * ~SITE~
  *
  * The site GitHub Pages serves from docs/, for tasks.js: its stylesheets (the examples' variants, the site's own and
@@ -10,7 +10,9 @@
  *
  * The pages link their stylesheets, scripts and images in docs/assets/. What the examples are made of comes from
  * tasks/examples.js.
- */
+ *
+ * @file
+ **/
 
 
 

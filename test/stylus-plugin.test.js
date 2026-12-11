@@ -1,6 +1,8 @@
-/*
+/**
  * ~TESTS: STYLUS PLUGIN~
- */
+ *
+ * @file
+ **/
 
 
 

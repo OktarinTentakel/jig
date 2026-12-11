@@ -101,7 +101,7 @@ How Do I Install This?
 Install from the GitHub repository, pinned to a release tag:
 
 ```bash
-npm install oktarintentakel/jig#v2.0.0-beta4
+npm install oktarintentakel/jig#v2.0.0-beta5
 ```
 
 npm installs it under its package name, `node_modules/@oktarintentakel/jig/`. Yarn and pnpm take the same specifier.
@@ -113,7 +113,7 @@ In many cases (especially when installing directly from the GitHub repository) i
 installation alias, to choose the folder inside `node_modules` yourself:
 
 ```bash
-npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta4
+npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta5
 ```
 
 or in `package.json`
@@ -121,7 +121,7 @@ or in `package.json`
 ```json
 {
 	"dependencies" : {
-		"my-alias-location" : "oktarintentakel/jig#v2.0.0-beta4"
+		"my-alias-location" : "oktarintentakel/jig#v2.0.0-beta5"
 	}
 }
 ```
@@ -155,7 +155,7 @@ So, I propose to generally use an alias location for client packages, such as th
 ```json
 {
 	"dependencies" : {
-		"@client/jig" : "oktarintentakel/jig#v2.0.0-beta4"
+		"@client/jig" : "oktarintentakel/jig#v2.0.0-beta5"
 	}
 }
 ```
@@ -174,7 +174,7 @@ where `@oktarintentakel` lives and how to authenticate, in an `.npmrc` (in your 
 //npm.pkg.github.com/:_authToken=TOKEN
 ```
 
-Then `npm install @oktarintentakel/jig@2.0.0-beta4` works as usual.
+Then `npm install @oktarintentakel/jig@2.0.0-beta5` works as usual.
 
 
 

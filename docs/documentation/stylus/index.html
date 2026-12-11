@@ -133,18 +133,18 @@ plugin (see Stylus and Auto Breakpoints).</li>
 </ul>
 <h2>How Do I Install This?</h2>
 <p>Install from the GitHub repository, pinned to a release tag:</p>
-<pre class="prettyprint source lang-bash"><code>npm install oktarintentakel/jig#v2.0.0-beta4
+<pre class="prettyprint source lang-bash"><code>npm install oktarintentakel/jig#v2.0.0-beta5
 </code></pre>
 <p>npm installs it under its package name, <code>node_modules/@oktarintentakel/jig/</code>. Yarn and pnpm take the same specifier.</p>
 <h3>Using an Alias Location</h3>
 <p>In many cases (especially when installing directly from the GitHub repository) it makes sense to define an
 installation alias, to choose the folder inside <code>node_modules</code> yourself:</p>
-<pre class="prettyprint source lang-bash"><code>npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta4
+<pre class="prettyprint source lang-bash"><code>npm install my-alias-location@oktarintentakel/jig#v2.0.0-beta5
 </code></pre>
 <p>or in <code>package.json</code></p>
 <pre class="prettyprint source lang-json"><code>{
 	&quot;dependencies&quot; : {
-		&quot;my-alias-location&quot; : &quot;oktarintentakel/jig#v2.0.0-beta4&quot;
+		&quot;my-alias-location&quot; : &quot;oktarintentakel/jig#v2.0.0-beta5&quot;
 	}
 }
 </code></pre>
@@ -169,7 +169,7 @@ this).</p>
 <p>So, I propose to generally use an alias location for client packages, such as this:</p>
 <pre class="prettyprint source lang-json"><code>{
 	&quot;dependencies&quot; : {
-		&quot;@client/jig&quot; : &quot;oktarintentakel/jig#v2.0.0-beta4&quot;
+		&quot;@client/jig&quot; : &quot;oktarintentakel/jig#v2.0.0-beta5&quot;
 	}
 }
 </code></pre>
@@ -182,7 +182,7 @@ where <code>@oktarintentakel</code> lives and how to authenticate, in an <code>.
 <pre class="prettyprint source lang-ini"><code>@oktarintentakel:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=TOKEN
 </code></pre>
-<p>Then <code>npm install @oktarintentakel/jig@2.0.0-beta4</code> works as usual.</p>
+<p>Then <code>npm install @oktarintentakel/jig@2.0.0-beta5</code> works as usual.</p>
 <h2>How Do I Include and Use This?</h2>
 <p>Add the folder of your preprocessor to its load paths, so jig can be imported by its name:</p>
 <ul>

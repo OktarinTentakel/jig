@@ -16,6 +16,7 @@
 	},
 	"plugins": [
 		"jsdoc/plugins/triple-slash",
+		"jsdoc/plugins/file-intro",
 		"plugins/markdown",
 		"jsdoc/plugins/escape-at",
 		"jsdoc/plugins/preprocessor-mixin"

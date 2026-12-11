@@ -33,6 +33,8 @@ The jsdoc configs load these, in this order:
 
 - **`jsdoc/plugins/triple-slash`:** turns every run of `///` lines back into a doc block. jig writes its doc blocks
   as `///` lines, since SCSS and Stylus copy `/** … */` comments into uncompressed CSS.
+- **`jsdoc/plugins/file-intro`:** shows a module's `@file` banner as the intro of its namespace page instead of a
+  section below the readme. It drops the banner's `~TITLE~` from the raw text, so it comes before markdown.
 - **`plugins/markdown`:** jsdoc's own, renders Markdown in descriptions and the readme.
 - **`jsdoc/plugins/escape-at`:** keeps an escaped `\@` in examples (`\@include grid-item(6);`) from starting a tag.
 - **`jsdoc/plugins/preprocessor-mixin`:** adds the `@preprocessormixin` tag, which marks a documented function as a

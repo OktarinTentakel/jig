@@ -1,6 +1,8 @@
-/*
+/**
  * ~TESTS: GLOBALS~
- */
+ *
+ * @file
+ **/
 
 
 

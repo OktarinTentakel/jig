@@ -1,4 +1,4 @@
-/*
+/**
  * ~TESTS: STYLUS DEPENDENCIES~
  *
  * Build tools ask Stylus for a stylesheet's dependencies (renderer.deps()), Vite for every Stylus file it compiles, to
@@ -7,7 +7,9 @@
  * directly or through another one, sends it into an endless loop, and the build fails with "Maximum call stack size
  * exceeded". The resolver only follows calls in statements, assignments and conditions, never in property values, so
  * the probe calls every function in an assignment, and the test checks that the resolver entered every public one.
- */
+ *
+ * @file
+ **/
 
 
 

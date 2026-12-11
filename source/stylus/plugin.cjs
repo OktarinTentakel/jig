@@ -1,4 +1,4 @@
-/*
+/**
  * ~STYLUS PLUGIN~
  *
  * Makes "auto" values inside `+breakpoint(…)` blocks work in Stylus just like in SCSS.
@@ -18,7 +18,9 @@
  *
  * The hook patches the evaluator of the given Stylus module once and only acts for renderers using the plugin. Pass
  * your Stylus module as `{stylus}`, if the plugin might resolve a different copy than your build uses.
- */
+ *
+ * @file
+ **/
 
 
 

@@ -1,4 +1,4 @@
-/*
+/**
  * ~LOG~
  *
  * Log lines for the tasks: time, time since the previous line, level and message. Written through console.log,
@@ -9,7 +9,9 @@
  *
  * `log.neutral()` writes a message as it is, without time, delta and level, for what is no event, like the start-up
  * banner; it takes no part in the deltas, so the next line measures from the last timed one.
- */
+ *
+ * @file
+ **/
 
 
 
