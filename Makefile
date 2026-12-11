@@ -34,12 +34,13 @@ SHELL := /bin/sh
 
 SERVICE := dev
 
-# Compose v2 ships as a Docker plugin, older setups only have the standalone binary
+# Compose v2 ships as a Docker plugin, older setups only have the standalone binary, which does not find compose.yml
+# on its own
 COMPOSE := $(shell \
-	if docker compose version >/dev/null 2>&1; then echo 'docker compose'; else echo 'docker-compose'; fi \
+	if docker compose version >/dev/null 2>&1; then echo 'docker compose'; else echo 'docker-compose --file compose.yml'; fi \
 )
 
-# the container runs as the host user (see docker-compose.yml), so generated files belong to whoever called make,
+# the container runs as the host user (see compose.yml), so generated files belong to whoever called make,
 # which matters on Linux hosts; HOME points somewhere writable, since that user has no home in the container
 export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
@@ -115,7 +116,7 @@ show-logs: ## follows the output of the dev container, e.g. rebuild errors (ctrl
 stop: ## stops the dev container
 	$(COMPOSE) stop
 
-# keeps the container and its settings, so a changed docker-compose.yml or PORT needs `make stop` and a new start
+# keeps the container and its settings, so a changed compose.yml or PORT needs `make stop` and a new start
 .PHONY: restart
 restart: $(DEPENDENCIES) ## restarts the dev container, e.g. after a dependency update (tasks.js restarts itself)
 	$(COMPOSE) restart
