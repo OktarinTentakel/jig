@@ -2,7 +2,7 @@
 	"name" : "@oktarintentakel/jig",
 	"description" : "A \"foundationish\" grid solution for SCSS and Stylus with native CSS grid and sane defaults and helpers for responsive websites.",
 	"author" : "Sebastian Schlapkohl",
-	"version" : "2.0.0-beta5",
+	"version" : "2.0.0-beta6",
 	"license" : "MIT",
 	"keywords" : [
 		"standard grid",
@@ -71,16 +71,16 @@
 	"devDependencies" : {
 		"@client/normalize.css" : "npm:@csstools/normalize.css@12.1.1",
 		"@jsdoc/salty" : "~0.2.12",
-		"ava" : "~8.5.0",
+		"ava" : "~8.6.0",
 		"browser-sync" : "~3.0.4",
 		"del" : "~9.0.1",
 		"highlight.js" : "~11.12.0",
 		"jsdoc" : "~4.0.5",
 		"mustache" : "~4.2.0",
-		"sass" : "~1.108.2",
+		"sass" : "~1.109.0",
 		"stylus" : "~0.64.0",
 		"tasuku" : "~2.3.0",
 		"watcher" : "~2.3.1",
-		"yargs" : "~18.2.0"
+		"yargs" : "~18.2.1"
 	}
 }
