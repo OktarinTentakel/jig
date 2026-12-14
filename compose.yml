@@ -3,7 +3,7 @@ services:
       container_name: jig__dev
       build:
          context: .
-         dockerfile: ./docker/jig/dockerfile
+         dockerfile: ./docker/jig/Dockerfile
       image: oktarintentakel/jig
       volumes:
          - .:/project
