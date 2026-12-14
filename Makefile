@@ -88,9 +88,11 @@ install: ## installs dependencies exactly as the lock file says
 	$(RUN_AS_HOST_USER) $(SERVICE) npm ci
 	@touch $(DEPENDENCIES)
 
+# skips releases younger than two days, so a broken or hijacked release has time to be caught and pulled before it
+# lands here; applies to transitive packages too
 .PHONY: upgrade
-upgrade: ## updates dependencies within their ranges and refreshes the lock file
-	$(RUN_AS_HOST_USER) $(SERVICE) npm update
+upgrade: ## updates dependencies within their ranges to releases at least 48 hours old, refreshes the lock file
+	$(RUN_AS_HOST_USER) $(SERVICE) npm update --min-release-age=2
 
 .PHONY: list-outdated
 list-outdated: ## lists dependencies with newer versions available
